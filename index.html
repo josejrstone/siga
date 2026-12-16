@@ -314,7 +314,7 @@
                 <span class="text-xl font-black tracking-tighter text-slate-800">SIGA</span>
             </div>
             <div class="flex items-center gap-3">
-                <span id="session-user-label" class="hidden text-[10px] font-black uppercase tracking-wider text-slate-400 sm:inline"></span>
+                <button type="button" id="session-user-label" class="max-w-[35vw] truncate text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-indigo-600 sm:max-w-none" aria-label="Alterar meu nome de acesso" title="Clique para alterar seu nome"></button>
                 <button type="button" id="install-app-button" class="hidden items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-2 text-[10px] font-black text-indigo-600 hover:bg-indigo-100" aria-label="Instalar aplicativo"><i data-lucide="download" class="h-3.5 w-3.5"></i><span class="hidden sm:inline">Instalar app</span></button>
                 <button type="button" id="app-logout" aria-label="Sair" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-red-50 hover:text-red-600"><i data-lucide="log-out" class="h-4 w-4"></i></button>
             </div>
@@ -1048,6 +1048,58 @@
             return publicProfileFromRow(data[0]);
         }
 
+        async function editOwnProfileName() {
+            const session = getSession();
+            if (session?.type !== 'user' || !session.userId) return;
+            const profile = getUsuarios().find(item => item.id === session.userId && item.lojaId === session.lojaId);
+            if (!profile) {
+                await siteConfirm('Não foi possível localizar seu cadastro. Saia e entre novamente.', 'Erro ao alterar nome');
+                return;
+            }
+
+            const enteredName = await sitePrompt('Digite o novo nome que aparecerá no login e no ranking:', profile.name, 'Alterar meu nome');
+            if (enteredName === null) return;
+            const name = enteredName.trim();
+            if (!name || name.length > 100) {
+                await siteConfirm('Informe um nome com até 100 caracteres.', 'Nome inválido');
+                return;
+            }
+            if (name === profile.name) return;
+
+            const password = await sitePrompt('Confirme sua senha numérica atual para salvar a alteração:', '', 'Confirmar identidade', 'password');
+            if (password === null) return;
+            if (!/^\d+$/.test(password)) {
+                await siteConfirm('A senha deve conter apenas números.', 'Senha inválida');
+                return;
+            }
+
+            try {
+                const { data, error } = await sigaSupabase.rpc('update_own_profile_name', {
+                    p_profile_id: profile.id,
+                    p_password: password,
+                    p_nome: name
+                });
+                if (error) throw error;
+                if (!data?.length) {
+                    await siteConfirm('A senha está incorreta. Seu nome não foi alterado.', 'Não foi possível confirmar');
+                    return;
+                }
+
+                writeStoredList(usuariosStorageKey, getUsuarios().map(item =>
+                    item.id === profile.id ? { ...item, name } : item));
+                saveSession({ ...session, name });
+                renderManagerBar();
+                renderDashboardRanking();
+                await siteConfirm('Seu nome de acesso e o nome exibido no ranking foram atualizados.', 'Nome atualizado');
+            } catch (error) {
+                console.error('Falha ao atualizar o nome do perfil:', error);
+                const message = error?.code === '42883' || error?.code === 'PGRST202'
+                    ? 'Execute o arquivo supabase-credentials.sql no SQL Editor do Supabase e tente novamente.'
+                    : `Não foi possível atualizar seu nome: ${error.message || 'erro desconhecido'}`;
+                await siteConfirm(message, 'Falha ao alterar nome');
+            }
+        }
+
         const pendingSupabaseSyncs = new Map();
         const pendingSupabaseSyncStorageKey = 'siga-supabase-pendencias';
 
@@ -1259,10 +1311,21 @@
                     .select('id,loja_id,nome,cargo,username,slug,full_slug,created_at')
                     .eq('id', session.userId)
                     .maybeSingle();
-                if (!profileError && currentProfile?.loja_id && currentProfile.loja_id !== session.lojaId) {
-                    session = { ...session, lojaId: currentProfile.loja_id, name: currentProfile.nome || session.name, role: normalizeUserRole(currentProfile.cargo || session.role) };
-                    saveSession(session);
-                    if (typeof renderManagerBar === 'function') renderManagerBar();
+                if (!profileError && currentProfile?.loja_id) {
+                    const refreshedSession = {
+                        ...session,
+                        lojaId: currentProfile.loja_id,
+                        name: currentProfile.nome || session.name,
+                        role: normalizeUserRole(currentProfile.cargo || session.role)
+                    };
+                    const profileChanged = refreshedSession.lojaId !== session.lojaId
+                        || refreshedSession.name !== session.name
+                        || refreshedSession.role !== session.role;
+                    session = refreshedSession;
+                    if (profileChanged) {
+                        saveSession(session);
+                        if (typeof renderManagerBar === 'function') renderManagerBar();
+                    }
                 }
             }
             const requests = [];
@@ -1457,13 +1520,19 @@
 
         function closeSiteDialog(result) {
             const dialog = document.getElementById('site-dialog');
+            const inputElement = document.getElementById('site-dialog-input');
             dialog.classList.remove('is-open');
             const pending = activeSiteDialog;
             activeSiteDialog = null;
+            if (inputElement.type === 'password') {
+                inputElement.value = '';
+                inputElement.type = 'text';
+                inputElement.autocomplete = 'off';
+            }
             pending?.resolve(result);
         }
 
-        function openSiteDialog({ title, message, input = false, value = '', confirmLabel = 'Confirmar', altLabel = '' }) {
+        function openSiteDialog({ title, message, input = false, inputType = 'text', value = '', confirmLabel = 'Confirmar', altLabel = '' }) {
             const dialog = document.getElementById('site-dialog');
             const inputElement = document.getElementById('site-dialog-input');
             const altButton = document.getElementById('site-dialog-alt');
@@ -1473,6 +1542,9 @@
             altButton.textContent = altLabel;
             altButton.classList.toggle('hidden', !altLabel);
             inputElement.classList.toggle('hidden', !input);
+            inputElement.type = inputType;
+            inputElement.autocomplete = inputType === 'password' ? 'current-password' : 'off';
+            inputElement.inputMode = inputType === 'password' ? 'numeric' : 'text';
             inputElement.value = value;
             dialog.classList.add('is-open');
             lucide.createIcons();
@@ -1494,8 +1566,8 @@
             return result ? normalizedDate : today;
         }
 
-        async function sitePrompt(message, value = '', title = 'Informe os dados') {
-            const result = await openSiteDialog({ title, message, input: true, value, confirmLabel: 'Salvar' });
+        async function sitePrompt(message, value = '', title = 'Informe os dados', inputType = 'text') {
+            const result = await openSiteDialog({ title, message, input: true, inputType, value, confirmLabel: 'Salvar' });
             return result === null ? null : result;
         }
 
@@ -1873,6 +1945,7 @@
             renderProductAnalytics();
             toggleMoodCardForSession();
             document.getElementById('app-logout').addEventListener('click', () => { clearSession(); location.href = location.pathname; });
+            document.getElementById('session-user-label').addEventListener('click', editOwnProfileName);
             if (!(getSession()?.type === 'user' && getSession()?.role === 'gerente') && !getMoodRecords()[getLocalDateKey()]) openRequiredMood();
         }
 
@@ -1898,6 +1971,7 @@
             const label = document.getElementById('session-user-label');
             const session = getSession();
             label.classList.remove('hidden');
+            label.disabled = session?.type !== 'user';
             label.textContent = session?.name ? `${session.name}${session.role === 'gerente' ? ' · Gerente' : ''}` : '';
             if (!session || session.type !== 'user') { bar.classList.add('hidden'); return; }
             if (session.role !== 'gerente') {

@@ -486,10 +486,53 @@ as $$
       and p.password_hash = crypt(p_password, p.password_hash);
 $$;
 
+create or replace function public.update_own_profile_name(
+    p_profile_id uuid,
+    p_password text,
+    p_nome text
+)
+returns table (
+    id uuid,
+    loja_id uuid,
+    nome text,
+    cargo text,
+    username text,
+    slug text,
+    full_slug text,
+    created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+    v_nome text := btrim(p_nome);
+begin
+    if v_nome is null or v_nome = '' or length(v_nome) > 100 then
+        raise exception 'O nome deve conter de 1 a 100 caracteres';
+    end if;
+
+    if p_password is null or p_password !~ '^[0-9]+$' then
+        return;
+    end if;
+
+    return query
+        update public.perfis as profile
+        set nome = v_nome
+        where profile.id = p_profile_id
+          and profile.password_hash is not null
+          and profile.password_hash = crypt(p_password, profile.password_hash)
+        returning profile.id, profile.loja_id, profile.nome, profile.cargo::text,
+                  profile.username, profile.slug, profile.full_slug, profile.created_at;
+end;
+$$;
+
 revoke all on function public.admin_save_profile(uuid, uuid, text, text, text, text, text, text) from public;
 revoke all on function public.verify_profile_password(uuid, text) from public;
+revoke all on function public.update_own_profile_name(uuid, text, text) from public;
 grant execute on function public.admin_save_profile(uuid, uuid, text, text, text, text, text, text) to authenticated;
 grant execute on function public.verify_profile_password(uuid, text) to anon, authenticated;
+grant execute on function public.update_own_profile_name(uuid, text, text) to anon, authenticated;
 
 -- Não permita leitura pública do hash.
 revoke select on public.perfis from anon;
