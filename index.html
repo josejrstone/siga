@@ -1109,6 +1109,7 @@
         async function flushSupabaseSync(storageKey, table) {
             const pending = pendingSupabaseSyncs.get(storageKey);
             if (!pending) return;
+            if (table === 'metas' && getSession()?.role === 'vendedor') return;
             pendingSupabaseSyncs.delete(storageKey);
             const validRemovedIds = pending.removedIds.filter(isSupabaseUuid);
             if (validRemovedIds.length) {
@@ -1163,9 +1164,10 @@
         window.syncStoredList = syncStoredList;
 
         function retryPendingSupabaseSyncs() {
+            const isSellerSession = getSession()?.role === 'vendedor';
             Object.entries(getPendingSupabaseSyncs()).forEach(([storageKey, pending]) => {
                 const table = tableForStorageKey(storageKey);
-                if (!table) return;
+                if (!table || (isSellerSession && table === 'metas')) return;
                 pendingSupabaseSyncs.set(storageKey, { ...pending, timer: null });
                 flushSupabaseSync(storageKey, table);
             });
@@ -1287,7 +1289,7 @@
                 addRequest('atendimentos', 'siga-atendimentos', ownerColumn || 'vendedor_id', ownerValue);
                 addRequest('condicionais', 'siga-condicionais', ownerColumn || 'vendedor_id', ownerValue);
                 addRequest('vendas_loja', 'siga-vendas-loja', 'loja_id', session.lojaId);
-                addRequest('metas', 'siga-metas', ownerColumn || 'vendedor_id', ownerValue);
+                addRequest('metas', managerStoreView ? 'siga-metas' : scopedKey('siga-metas'), ownerColumn || 'vendedor_id', ownerValue);
                 addRequest('humor_registros', scopedKey('siga-humor-registros'), 'vendedor_id', userId);
                 addRequest('conteudos', 'siga-conteudos');
                 addRequest('atendimento_resultados', 'siga-atendimento-resultados', 'loja_id', session.lojaId);
@@ -1312,6 +1314,12 @@
                 const sanitizedList = table === 'lojas' ? list.filter(store => !isDemoStore(store)) : list;
                 if (table === 'humor_registros') {
                     writeStoredList(storageKey, Object.fromEntries(sanitizedList.map(item => [item.date, item.mood])));
+                } else if (table === 'metas' && storageKey.startsWith('siga-metas::')) {
+                    const scopedUserId = storageKey.slice('siga-metas::'.length);
+                    const ownLocalGoals = readStoredList('siga-metas').filter(item =>
+                        String(item.userId || item.vendedor_id) === scopedUserId
+                        && String(item.lojaId || item.loja_id) === String(session.lojaId));
+                    writeStoredList(storageKey, mergeStoredLists(ownLocalGoals, sanitizedList));
                 } else if (table === 'lojas' || table === 'perfis' || table === 'prospeccao_listas' || table === 'conteudos' || table === 'atendimento_resultados') {
                     writeStoredList(storageKey, sanitizedList);
                 } else if (sanitizedList.length) {
@@ -3083,9 +3091,45 @@
         }
 
         async function migrateLocalGoalsToSupabase() {
-            const localGoals = getWeeklyGoals();
+            const session = getSession();
+            const validVendorIds = new Set(getUsuarios()
+                .filter(user => user.lojaId === session?.lojaId && user.role === 'vendedor')
+                .map(user => String(user.id)));
+            const localGoals = getWeeklyGoals()
+                .map(goal => ({
+                    ...goal,
+                    distributions: goal.distributions.filter(item => validVendorIds.has(String(goalEntryUserId(item) || item.userId || '')))
+                }))
+                .filter(goal => goal.distributions.length);
             if (!localGoals.length) return;
             await saveWeeklyGoals(localGoals);
+        }
+
+        async function migrateSellerWeeklyGoalsToSupabase() {
+            const session = getSession();
+            const userId = effectiveUserId();
+            if (!session?.lojaId || !userId) return;
+            const ownLegacyGoals = readStoredList('siga-metas').filter(item =>
+                String(item.lojaId || item.loja_id) === String(session.lojaId)
+                && String(item.userId || item.vendedor_id) === String(userId)
+                && (item.weekStart || item.semana_inicio));
+            const localGoals = mergeStoredLists(ownLegacyGoals, readStoredList(sellerGoalStorageKey(userId)))
+                .map(item => ({
+                    ...item,
+                    id: isSupabaseUuid(item.id) ? item.id : crypto.randomUUID(),
+                    lojaId: session.lojaId,
+                    userId,
+                    weekStart: item.weekStart || item.semana_inicio,
+                    weekEnd: item.weekEnd || item.semana_fim || item.weekStart || item.semana_inicio
+                }));
+            const uniqueGoals = [...new Map(localGoals.map(item => [`${item.weekStart}:${item.weekEnd}`, item])).values()];
+            writeStoredList(sellerGoalStorageKey(userId), uniqueGoals);
+            if (!uniqueGoals.length) return;
+            const rows = uniqueGoals.map(item => databaseRowFromApp('metas', item));
+            const dependencyError = await ensureSyncDependencies('metas', rows);
+            if (dependencyError) throw dependencyError;
+            const { error } = await sigaSupabase.from('metas').upsert(rows, { onConflict: 'id' });
+            if (error) throw error;
         }
 
         async function removeDuplicateRemoteGoals() {
@@ -3117,10 +3161,36 @@
 
         function getGoals() { return getWeeklyGoals(); }
 
+        function sellerGoalStorageKey(userId = effectiveUserId()) {
+            return userId ? `siga-metas::${userId}` : 'siga-metas';
+        }
+
+        function sellerWeeklyGoalRecords(userId = effectiveUserId()) {
+            const session = getSession();
+            if (!userId || !session?.lojaId) return [];
+            return readStoredList(sellerGoalStorageKey(userId))
+                .filter(item => String(item.lojaId || item.loja_id) === String(session.lojaId)
+                    && String(item.userId || item.vendedor_id) === String(userId))
+                .map(item => normalizeWeeklyGoal({
+                    ...item,
+                    distributions: [{
+                        userId,
+                        bronze: item.bronze,
+                        silver: item.silver,
+                        gold: item.gold,
+                        diamond: item.diamond,
+                        value: item.value || item.diamond
+                    }]
+                }))
+                .filter(Boolean)
+                .sort((first, second) => (first.weekStart || '').localeCompare(second.weekStart || ''));
+        }
+
         function weeklyGoalsForCurrentUser() {
             const session = getSession();
             const userId = effectiveUserId();
             if (!userId) return [];
+            if (session?.role === 'vendedor' || session?.viewingUserId) return sellerWeeklyGoalRecords(userId);
             const normalizedUserId = String(userId).trim();
             return getWeeklyGoals()
                 .filter(goal => {
@@ -3210,40 +3280,53 @@
         }
 
         async function saveSellerWeeklyGoal({ owner, start, end, distribution, editingId }) {
-            const identity = `${owner.lojaId}:${start}:${end}`;
-            const allGoals = getWeeklyGoals();
-            const duplicate = allGoals.find(goal => goalIdentity(goal) === identity
-                && goal.id !== editingId
-                && goal.distributions.some(item => goalEntryUserId(item) === owner.id));
+            const storageKey = sellerGoalStorageKey(owner.id);
+            const records = readStoredList(storageKey).filter(item =>
+                String(item.lojaId || item.loja_id) === String(owner.lojaId)
+                && String(item.userId || item.vendedor_id) === String(owner.id));
+            const existing = records.find(item => item.id === editingId);
+            if (editingId && !existing) throw new Error('A meta selecionada não pertence a este acesso ou não existe mais.');
+            const duplicate = records.find(item => item.id !== existing?.id
+                && item.weekStart === start
+                && item.weekEnd === end);
             if (duplicate) throw new Error('Você já cadastrou uma meta para esse período. Edite-a na lista abaixo.');
 
-            const goalsWithoutEditedDistribution = allGoals.map(goal => {
-                if (goal.id !== editingId) return goal;
-                const distributions = goal.distributions.filter(item => goalEntryUserId(item) !== owner.id);
-                return { ...goal, distributions, total: distributions.reduce((sum, item) => sum + Number(item.value || item.diamond || 0), 0) };
-            }).filter(goal => goal.distributions.length);
-            const targetIndex = goalsWithoutEditedDistribution.findIndex(goal => goalIdentity(goal) === identity);
-            if (targetIndex < 0) {
-                goalsWithoutEditedDistribution.push({
-                    id: crypto.randomUUID(),
-                    lojaId: owner.lojaId,
-                    name: 'Meta semanal',
-                    weekStart: start,
-                    weekEnd: end,
-                    total: distribution.value,
-                    holidays: [],
-                    distributions: [distribution]
-                });
-            } else {
-                const target = goalsWithoutEditedDistribution[targetIndex];
-                const distributions = [...target.distributions.filter(item => goalEntryUserId(item) !== owner.id), distribution];
-                goalsWithoutEditedDistribution[targetIndex] = {
-                    ...target,
-                    distributions,
-                    total: distributions.reduce((sum, item) => sum + Number(item.value || item.diamond || 0), 0)
-                };
-            }
-            await saveWeeklyGoals(goalsWithoutEditedDistribution);
+            const record = {
+                ...(existing || {}),
+                id: existing?.id || crypto.randomUUID(),
+                lojaId: owner.lojaId,
+                userId: owner.id,
+                weekStart: start,
+                weekEnd: end,
+                bronze: distribution.bronze,
+                silver: distribution.silver,
+                gold: distribution.gold,
+                diamond: distribution.diamond,
+                value: distribution.value,
+                month: start.slice(0, 7)
+            };
+            const row = databaseRowFromApp('metas', record);
+            const dependencyError = await ensureSyncDependencies('metas', [row]);
+            if (dependencyError) throw dependencyError;
+            const { error } = await sigaSupabase.from('metas').upsert([row], { onConflict: 'id' });
+            if (error) throw error;
+            const updatedRecords = [...records.filter(item => item.id !== record.id), record];
+            writeStoredList(storageKey, updatedRecords);
+        }
+
+        async function deleteSellerWeeklyGoal({ owner, goalId }) {
+            const storageKey = sellerGoalStorageKey(owner.id);
+            const records = readStoredList(storageKey);
+            const record = records.find(item => item.id === goalId
+                && String(item.lojaId || item.loja_id) === String(owner.lojaId)
+                && String(item.userId || item.vendedor_id) === String(owner.id));
+            if (!record) throw new Error('A meta selecionada não pertence a este acesso ou não existe mais.');
+            const { error } = await sigaSupabase.from('metas')
+                .delete()
+                .eq('id', record.id)
+                .eq('vendedor_id', owner.id);
+            if (error) throw error;
+            writeStoredList(storageKey, records.filter(item => item.id !== record.id));
         }
 
         function renderWeeklyPeriodOptions(kind) {
@@ -4034,9 +4117,11 @@
             if (data.session && getSession()?.type === 'master') saveSession({ type: 'master' });
             if (getSession()?.type === 'master') await removeDemoStoresFromSupabase();
             await hydrateFromSupabase();
-            if (getSession()?.type === 'user') {
+            if (getSession()?.type === 'user' && getSession()?.role === 'gerente') {
                 await migrateLocalGoalsToSupabase();
-                if (getSession()?.role === 'gerente') await removeDuplicateRemoteGoals();
+                await removeDuplicateRemoteGoals();
+            } else if (getSession()?.type === 'user' && getSession()?.role === 'vendedor') {
+                await migrateSellerWeeklyGoalsToSupabase();
             }
             retryPendingSupabaseSyncs();
             pruneExpiredProjectData();
@@ -5233,13 +5318,8 @@
                 const owner = sellerGoalOwner();
                 const goal = weeklyGoalsForCurrentUser().find(item => item.id === deleteButton.dataset.deleteSellerGoal);
                 if (!owner || !goal) return;
-                const updatedGoals = getWeeklyGoals().map(item => {
-                    if (item.id !== goal.id) return item;
-                    const distributions = item.distributions.filter(distribution => goalEntryUserId(distribution) !== owner.id);
-                    return { ...item, distributions, total: distributions.reduce((sum, distribution) => sum + Number(distribution.value || distribution.diamond || 0), 0) };
-                }).filter(item => item.distributions.length);
                 try {
-                    await saveWeeklyGoals(updatedGoals);
+                    await deleteSellerWeeklyGoal({ owner, goalId: goal.id });
                     if (sellerGoalForm.dataset.editingId === goal.id) resetSellerGoalForm();
                     setSellerGoalFeedback('Sua meta semanal foi excluída.');
                     renderSellerGoalsPage();
