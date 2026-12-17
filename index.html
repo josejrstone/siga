@@ -467,7 +467,7 @@
             <div class="md:col-span-2 bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
                 <div class="flex justify-between items-center mb-4">
                     <h3 id="dashboard-sales-title" role="button" tabindex="0" class="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2 cursor-pointer">
-                        <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i> Vendas Hoje
+                        <i data-lucide="shopping-cart" class="w-4 h-4 text-indigo-600"></i> <span id="dashboard-sales-period-label">Vendas Hoje</span>
                     </h3>
                     <button type="button" id="open-sales-from-dashboard" class="text-[10px] font-black uppercase tracking-wider text-indigo-500">Ver detalhes</button>
                 </div>
@@ -475,7 +475,7 @@
                 <div id="dashboard-sales-list" class="divide-y divide-slate-50"></div>
             </div>
             <section class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
-                <div class="mb-4"><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Produtos por gênero</h3><p class="mt-1 text-[10px] font-semibold text-slate-400">Vendidos hoje</p></div>
+                <div class="mb-4"><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Produtos por gênero</h3><p id="dashboard-products-period-label" class="mt-1 text-[10px] font-semibold text-slate-400">Vendidos hoje</p></div>
                 <div class="grid grid-cols-3 gap-2">
                     <div class="rounded-xl bg-sky-50 p-2"><p class="whitespace-nowrap text-[8px] font-black uppercase tracking-wide text-sky-600">Masculino</p><p id="dashboard-male-products-count" class="mt-1 text-xl font-black text-sky-700">0</p></div>
                     <div class="rounded-xl bg-pink-50 p-2"><p class="whitespace-nowrap text-[8px] font-black uppercase tracking-wide text-pink-600">Feminino</p><p id="dashboard-female-products-count" class="mt-1 text-xl font-black text-pink-700">0</p></div>
@@ -485,7 +485,7 @@
         </div>
 
         <section class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
-            <div class="mb-4 flex items-center justify-between"><div><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Produtos mais vendidos</h3><p class="mt-1 text-[10px] font-semibold text-slate-400">Hoje</p></div><i data-lucide="package" class="h-5 w-5 text-indigo-500"></i></div>
+            <div class="mb-4 flex items-center justify-between"><div><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Produtos mais vendidos</h3><p id="dashboard-top-products-period-label" class="mt-1 text-[10px] font-semibold text-slate-400">Hoje</p></div><i data-lucide="package" class="h-5 w-5 text-indigo-500"></i></div>
             <div id="dashboard-top-products" class="grid gap-2 sm:grid-cols-2 md:grid-cols-3"></div>
         </section>
 
@@ -495,7 +495,7 @@
         </section>
 
         <section id="seller-product-analytics" class="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-sm">
-            <div class="mb-4 flex items-start justify-between gap-3"><div><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Inteligência de produtos</h3><p class="mt-1 text-[10px] font-semibold text-slate-400">Mapa de perdas dos seus atendimentos nesta semana</p></div><i data-lucide="flame" class="h-5 w-5 text-orange-500"></i></div>
+            <div class="mb-4 flex items-start justify-between gap-3"><div><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Inteligência de produtos</h3><p id="seller-product-analytics-period-label" class="mt-1 text-[10px] font-semibold text-slate-400">Mapa de perdas dos seus atendimentos hoje</p></div><i data-lucide="flame" class="h-5 w-5 text-orange-500"></i></div>
             <div id="seller-product-analytics-content" class="grid gap-4 md:grid-cols-2"></div>
         </section>
 
@@ -4850,16 +4850,26 @@
             lucide.createIcons();
         }
 
+        function dashboardPeriodRange() {
+            const { start, end, period } = currentGoalData();
+            return { start, end, period, label: period === 'semana' ? 'nesta semana' : 'hoje' };
+        }
+
         function renderDashboardSales() {
-            const todaySales = getSales().filter(sale => sale.date === getLocalDateKey()).sort((first, second) => second.datetime.localeCompare(first.datetime));
-            document.getElementById('dashboard-sales-total').textContent = money(todaySales.reduce((sum, sale) => sum + Number(sale.value), 0));
-            document.getElementById('dashboard-sales-list').innerHTML = todaySales.length ? todaySales.slice(0, 3).map(sale => `<div class="flex items-center justify-between py-3"><span class="text-xs font-medium text-slate-500">${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${escapeHtml(sale.client || 'Cliente não informado')}${saleTransactionCount(sale) > 1 ? ` · ${saleTransactionCount(sale)} vendas` : ''}</span><span class="text-sm font-black text-slate-800">${money(sale.value)}</span></div>`).join('') : '<p class="py-3 text-xs text-slate-400">Nenhuma venda registrada hoje.</p>';
-            const { productCounts, genderCounts } = aggregateSaleProducts(todaySales);
+            const range = dashboardPeriodRange();
+            const periodSales = getSales().filter(sale => sale.date >= range.start && sale.date <= range.end).sort((first, second) => second.datetime.localeCompare(first.datetime));
+            const periodLabel = range.period === 'semana' ? 'Vendas da semana' : 'Vendas Hoje';
+            document.getElementById('dashboard-sales-period-label').textContent = periodLabel;
+            document.getElementById('dashboard-products-period-label').textContent = `Vendidos ${range.label}`;
+            document.getElementById('dashboard-top-products-period-label').textContent = range.period === 'semana' ? 'Nesta semana' : 'Hoje';
+            document.getElementById('dashboard-sales-total').textContent = money(periodSales.reduce((sum, sale) => sum + Number(sale.value), 0));
+            document.getElementById('dashboard-sales-list').innerHTML = periodSales.length ? periodSales.slice(0, 3).map(sale => `<div class="flex items-center justify-between py-3"><span class="text-xs font-medium text-slate-500">${range.period === 'semana' ? `${new Date(`${sale.date}T12:00:00`).toLocaleDateString('pt-BR')} · ` : ''}${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${escapeHtml(sale.client || 'Cliente não informado')}${saleTransactionCount(sale) > 1 ? ` · ${saleTransactionCount(sale)} vendas` : ''}</span><span class="text-sm font-black text-slate-800">${money(sale.value)}</span></div>`).join('') : `<p class="py-3 text-xs text-slate-400">Nenhuma venda registrada ${range.label}.</p>`;
+            const { productCounts, genderCounts } = aggregateSaleProducts(periodSales);
             document.getElementById('dashboard-male-products-count').textContent = genderCounts.Masculino;
             document.getElementById('dashboard-female-products-count').textContent = genderCounts.Feminino;
             document.getElementById('dashboard-ungendered-products-count').textContent = genderCounts['Sem gênero'];
             const topProducts = [...productCounts].sort((first, second) => second[1] - first[1]).slice(0, 5);
-            document.getElementById('dashboard-top-products').innerHTML = topProducts.length ? topProducts.map(([name, count]) => `<div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"><span class="truncate text-xs font-bold text-slate-600">${escapeHtml(name)}</span><strong class="shrink-0 text-xs font-black text-indigo-600">${count}</strong></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum produto vendido hoje.</p>';
+            document.getElementById('dashboard-top-products').innerHTML = topProducts.length ? topProducts.map(([name, count]) => `<div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"><span class="truncate text-xs font-bold text-slate-600">${escapeHtml(name)}</span><strong class="shrink-0 text-xs font-black text-indigo-600">${count}</strong></div>`).join('') : `<p class="text-xs text-slate-400">Nenhum produto vendido ${range.label}.</p>`;
             renderDashboardRanking();
         }
 
@@ -5002,8 +5012,12 @@
         }
 
         function renderDashboardServices() {
-            const services = servicesInPeriod().sort((first, second) => second.datetime.localeCompare(first.datetime)).slice(0, 3);
-            document.getElementById('dashboard-service-summary').innerHTML = services.length ? services.map(item => `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-center justify-between gap-2"><span class="truncate text-xs font-bold text-slate-700">${escapeHtml(item.client || 'Cliente não informado')}</span><span class="text-[10px] font-black text-indigo-600">${escapeHtml(serviceOutcomeLabel(item))}</span></div><p class="mt-1 text-[10px] text-slate-400">${new Date(item.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${item.notes ? ` · ${escapeHtml(item.notes)}` : ''}</p></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum atendimento registrado hoje.</p>';
+            const range = dashboardPeriodRange();
+            const services = allServiceRecords().filter(item => {
+                const date = String(item.date || item.datetime || '').slice(0, 10);
+                return date >= range.start && date <= range.end;
+            }).sort((first, second) => second.datetime.localeCompare(first.datetime)).slice(0, 3);
+            document.getElementById('dashboard-service-summary').innerHTML = services.length ? services.map(item => `<div class="rounded-xl bg-slate-50 p-3"><div class="flex items-center justify-between gap-2"><span class="truncate text-xs font-bold text-slate-700">${escapeHtml(item.client || 'Cliente não informado')}</span><span class="text-[10px] font-black text-indigo-600">${escapeHtml(serviceOutcomeLabel(item))}</span></div><p class="mt-1 text-[10px] text-slate-400">${range.period === 'semana' ? `${new Date(`${String(item.date || item.datetime).slice(0, 10)}T12:00:00`).toLocaleDateString('pt-BR')} · ` : ''}${new Date(item.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${item.notes ? ` · ${escapeHtml(item.notes)}` : ''}</p></div>`).join('') : `<p class="text-xs text-slate-400">Nenhum atendimento registrado ${range.label}.</p>`;
         }
 
         function analyticsRecordsForCurrentScope() {
@@ -5014,11 +5028,17 @@
             return getServices();
         }
 
+        function analyticsRecordsInRange(start, end) {
+            return analyticsRecordsForCurrentScope().filter(item => {
+                const date = String(item.date || item.datetime || '').slice(0, 10);
+                return date >= start && date <= end && item.outcome !== 'converted';
+            });
+        }
+
         function analyticsLastWeekRecords() {
             const cutoff = new Date();
             cutoff.setDate(cutoff.getDate() - 6);
-            const cutoffKey = getLocalDateKey(cutoff);
-            return analyticsRecordsForCurrentScope().filter(item => String(item.date || item.datetime || '').slice(0, 10) >= cutoffKey && item.outcome !== 'converted');
+            return analyticsRecordsInRange(getLocalDateKey(cutoff), getLocalDateKey());
         }
 
         function normalizeProductName(product) {
@@ -5028,10 +5048,10 @@
             return '';
         }
 
-        function renderLossHeatmap(targetId, records) {
+        function renderLossHeatmap(targetId, records, emptyMessage = 'Ainda não há perdas registradas nesta semana.') {
             const target = document.getElementById(targetId);
             if (!target) return;
-            if (!records.length) { target.innerHTML = '<p class="text-xs text-slate-400">Ainda não há perdas registradas nesta semana.</p>'; return; }
+            if (!records.length) { target.innerHTML = `<p class="text-xs text-slate-400">${emptyMessage}</p>`; return; }
 
             const reasons = {};
             const products = {};
@@ -5061,7 +5081,9 @@
         }
 
         function renderProductAnalytics() {
-            renderLossHeatmap('seller-product-analytics-content', analyticsLastWeekRecords());
+            const range = dashboardPeriodRange();
+            document.getElementById('seller-product-analytics-period-label').textContent = `Mapa de perdas dos seus atendimentos ${range.label}`;
+            renderLossHeatmap('seller-product-analytics-content', analyticsRecordsInRange(range.start, range.end), `Ainda não há perdas registradas ${range.label}.`);
             renderLossHeatmap('manager-product-analytics-content', analyticsLastWeekRecords());
             lucide.createIcons();
         }
@@ -5142,8 +5164,13 @@
         }
 
         function renderDashboardConditionals() {
-            const open = getConditionals().filter(item => item.status === 'aberta').sort((first, second) => first.createdAt.localeCompare(second.createdAt)).slice(0, 3);
-            document.getElementById('dashboard-conditional-summary').innerHTML = open.length ? open.map(item => `<div class="rounded-xl ${isConditionalOverdue(item) ? 'bg-red-50' : 'bg-slate-50'} p-3"><div class="flex items-center justify-between gap-2"><span class="truncate text-xs font-bold text-slate-700">${escapeHtml(item.client)}</span><span class="text-[10px] font-black ${isConditionalOverdue(item) ? 'text-red-600' : 'text-indigo-600'}">${isConditionalOverdue(item) ? 'Vencida' : 'Em aberto'}</span></div><p class="mt-1 text-[10px] text-slate-400">Prazo: ${conditionalDeadline(item).toLocaleString('pt-BR')}</p></div>`).join('') : '<p class="text-xs text-slate-400">Nenhuma condicional em aberto.</p>';
+            const range = dashboardPeriodRange();
+            const open = getConditionals().filter(item => {
+                const createdDate = String(item.createdAt || '').slice(0, 10);
+                return item.status === 'aberta' && (range.period !== 'semana' || (createdDate >= range.start && createdDate <= range.end));
+            }).sort((first, second) => first.createdAt.localeCompare(second.createdAt)).slice(0, 3);
+            const emptyMessage = range.period === 'semana' ? 'Nenhuma condicional em aberto nesta semana.' : 'Nenhuma condicional em aberto.';
+            document.getElementById('dashboard-conditional-summary').innerHTML = open.length ? open.map(item => `<div class="rounded-xl ${isConditionalOverdue(item) ? 'bg-red-50' : 'bg-slate-50'} p-3"><div class="flex items-center justify-between gap-2"><span class="truncate text-xs font-bold text-slate-700">${escapeHtml(item.client)}</span><span class="text-[10px] font-black ${isConditionalOverdue(item) ? 'text-red-600' : 'text-indigo-600'}">${isConditionalOverdue(item) ? 'Vencida' : 'Em aberto'}</span></div><p class="mt-1 text-[10px] text-slate-400">Prazo: ${conditionalDeadline(item).toLocaleString('pt-BR')}</p></div>`).join('') : `<p class="text-xs text-slate-400">${emptyMessage}</p>`;
         }
 
         function suggestedConditionalTaskDate() {
@@ -6229,6 +6256,10 @@
 
             window.activeGoalPeriod = normalizedPeriod;
             renderGoalCard();
+            renderDashboardSales();
+            renderDashboardServices();
+            renderDashboardConditionals();
+            renderProductAnalytics();
         }
     </script>
 </body>
