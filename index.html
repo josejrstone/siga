@@ -2525,10 +2525,8 @@
             document.getElementById('goal-markers').addEventListener('click', event => {
                 const marker = event.target.closest('[data-goal-tier]');
                 if (!marker) return;
-                const data = currentGoalData();
-                const selectedTarget = Number(data.goal[marker.dataset.goalTier] || 0);
-                document.getElementById('meta-valor').textContent = money(selectedTarget);
-                document.getElementById('falta-valor').textContent = money(Math.max(0, selectedTarget - data.total));
+                window.activeGoalTier = marker.dataset.goalTier;
+                renderGoalCard();
             });
             document.getElementById('manager-goals-page').addEventListener('click', async event => {
                 const editWeekly = event.target.closest('[data-edit-weekly-goal]');
@@ -3716,19 +3714,6 @@
             return { originalDaily, adjustedDaily, realized, balance, elapsedDays, remainingDays, currentTicket, requiredTicket };
         }
 
-        function adjustDailyGoalValues(values, adjustedDiamond) {
-            const originalDiamond = Number(values.diamond || 0);
-            const targetDiamond = Math.max(originalDiamond, Number(adjustedDiamond || 0));
-            if (!originalDiamond || targetDiamond <= originalDiamond) return { ...values, diamond: originalDiamond };
-            const ratio = targetDiamond / originalDiamond;
-            return {
-                bronze: Math.max(Number(values.bronze || 0), Number(values.bronze || 0) * ratio),
-                silver: Math.max(Number(values.silver || 0), Number(values.silver || 0) * ratio),
-                gold: Math.max(Number(values.gold || 0), Number(values.gold || 0) * ratio),
-                diamond: targetDiamond
-            };
-        }
-
         function buildDailyGoalInsight(target, realized, services, sales) {
             const attendanceCount = services.reduce((sum, service) => sum + saleTransactionCount(service), 0);
             const conversionCount = services.filter(service => service.outcome === 'converted').reduce((sum, service) => sum + saleTransactionCount(service), 0);
@@ -3745,7 +3730,7 @@
             return `${summary} Faltam ${money(gap)}; registre novos atendimentos e trabalhe a conversão das oportunidades.`;
         }
 
-        function buildWeeklyGoalInsight(target, realized, services, sales, remainingDays, elapsedDays) {
+        function buildWeeklyGoalInsight(target, realized, services, sales, remainingDays, elapsedDays, tierLabel) {
             const attendanceCount = services.reduce((sum, service) => sum + saleTransactionCount(service), 0);
             const conversionCount = services.filter(service => service.outcome === 'converted').reduce((sum, service) => sum + saleTransactionCount(service), 0);
             const salesCount = sales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
@@ -3774,7 +3759,7 @@
                 if (ticketIncrease > 0) recommendations.push(`aumente seu ticket médio em ${money(ticketIncrease)}`);
             }
             if (!recommendations.length) recommendations.push('gere novos atendimentos e trabalhe a conversão das oportunidades para reduzir o saldo');
-            return `${summary} Para alcançar a meta Diamante, ${recommendations.join(' ou ')}.`;
+            return `${summary} Para alcançar a meta ${tierLabel}, ${recommendations.join(' ou ')}.`;
         }
 
         function currentGoalData() {
@@ -3791,20 +3776,26 @@
             const period = (window.activeGoalPeriod || 'semana');
             const businessDays = countBusinessDays(weekly.weekStart, weekly.weekEnd, weekly.holidays);
             const weekTarget = Number(userDistribution.value || userDistribution.diamond || 0);
-            const dailyTarget = businessDays ? weekTarget / businessDays : weekTarget;
             const start = period === 'dia' ? today : weekly.weekStart;
             const end = period === 'dia' ? today : weekly.weekEnd;
             const salesStart = start;
             const salesEnd = end;
             const total = sales.filter(sale => sale.date >= salesStart && sale.date <= salesEnd).reduce((sum, sale) => sum + Number(sale.value || 0), 0);
-            const configuredValues = configuredGoalValues(period, weekly, null, dailyTarget, businessDays);
+            const weeklyGoalValues = configuredGoalValues('semana', weekly, null, weekTarget, businessDays);
+            const selectedTier = window.activeGoalTier || 'bronze';
+            const selectedWeeklyTarget = Number(weeklyGoalValues[selectedTier] || 0);
             const weeklySales = sales.filter(sale => sale.date >= weekly.weekStart && sale.date <= weekly.weekEnd);
             const yesterday = new Date(`${today}T12:00:00`);
             yesterday.setDate(yesterday.getDate() - 1);
-            const todayMetrics = calculateDailyGoalMetrics(weekTarget, weekly.weekStart, weekly.weekEnd, weeklySales, weekly.holidays, getLocalDateKey(yesterday));
-            const nextDayMetrics = calculateDailyGoalMetrics(weekTarget, weekly.weekStart, weekly.weekEnd, weeklySales, weekly.holidays, today);
-            const target = period === 'dia' ? todayMetrics.adjustedDaily : weekTarget;
-            const goalValues = period === 'dia' ? adjustDailyGoalValues(configuredValues, todayMetrics.adjustedDaily) : configuredValues;
+            const todayMetrics = calculateDailyGoalMetrics(selectedWeeklyTarget, weekly.weekStart, weekly.weekEnd, weeklySales, weekly.holidays, getLocalDateKey(yesterday));
+            const nextDayMetrics = calculateDailyGoalMetrics(selectedWeeklyTarget, weekly.weekStart, weekly.weekEnd, weeklySales, weekly.holidays, today);
+            const target = period === 'dia' ? todayMetrics.adjustedDaily : selectedWeeklyTarget;
+            const goalValues = period === 'dia'
+                ? Object.fromEntries(Object.keys(weeklyGoalValues).map(tier => [
+                    tier,
+                    calculateDailyGoalMetrics(weeklyGoalValues[tier], weekly.weekStart, weekly.weekEnd, weeklySales, weekly.holidays, getLocalDateKey(yesterday)).adjustedDaily
+                ]))
+                : weeklyGoalValues;
             const ticketSales = sales.filter(sale => sale.date >= salesStart && sale.date <= salesEnd);
             const ticketCount = ticketSales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
             const ticketAverage = ticketCount ? total / ticketCount : 0;
@@ -3816,9 +3807,10 @@
             });
             const dailySales = sales.filter(sale => sale.date === today);
             const dailyServices = allServiceRecords().filter(service => String(service.date || service.datetime || '').slice(0, 10) === today);
-            const weeklyGoalInsight = buildWeeklyGoalInsight(weekTarget, nextDayMetrics.realized, weeklyServicesToDate, weeklySalesToDate, nextDayMetrics.remainingDays, nextDayMetrics.elapsedDays);
+            const tierLabel = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro', diamond: 'Diamante' }[selectedTier] || 'Bronze';
+            const weeklyGoalInsight = buildWeeklyGoalInsight(selectedWeeklyTarget, nextDayMetrics.realized, weeklyServicesToDate, weeklySalesToDate, nextDayMetrics.remainingDays, nextDayMetrics.elapsedDays, tierLabel);
             const dailyGoalInsight = buildDailyGoalInsight(todayMetrics.adjustedDaily, total, dailyServices, dailySales);
-            return { goal: goalValues, target, total, ticketAverage, dailyMetrics: todayMetrics, nextDayMetrics, weeklyGoalInsight, dailyGoalInsight, weeklyTarget: weekTarget, start: salesStart, end: salesEnd, period };
+            return { goal: goalValues, target, total, ticketAverage, dailyMetrics: todayMetrics, nextDayMetrics, weeklyGoalInsight, dailyGoalInsight, weeklyTarget: selectedWeeklyTarget, start: salesStart, end: salesEnd, period };
         }
 
         function goalMarkerScale(goal) {
@@ -3848,7 +3840,8 @@
             const scale = goalMarkerScale(goal);
             document.getElementById('goal-markers').innerHTML = scale.activeTiers.map(([key, label, color]) => {
                 const position = scale.range ? scale.start + ((scale.values[key] - scale.minimum) / scale.range) * scale.span : 50;
-                return `<button type="button" data-goal-tier="${key}" class="absolute -translate-x-1/2 text-center" style="left:${position}%"><span class="mx-auto block h-2 w-0.5 bg-slate-300"></span><span class="mt-1 block whitespace-nowrap rounded-full px-1 text-[8px] font-black uppercase ${color} text-white">${label}</span></button>`;
+                const selected = key === (window.activeGoalTier || 'bronze');
+                return `<button type="button" data-goal-tier="${key}" aria-label="Selecionar meta ${label}" aria-pressed="${selected}" class="absolute -translate-x-1/2 text-center ${selected ? 'z-10 scale-110' : 'opacity-75 hover:opacity-100'}" style="left:${position}%"><span class="mx-auto block h-2 w-0.5 bg-slate-300"></span><span class="mt-1 block whitespace-nowrap rounded-full px-1 text-[8px] font-black uppercase ${color} text-white ${selected ? 'ring-2 ring-offset-2 ring-slate-800 shadow-md' : ''}">${label}</span></button>`;
             }).join('');
         }
 
@@ -3866,19 +3859,17 @@
         function renderGoalCard() {
             const data = currentGoalData();
             const goal = data.goal;
-            const configuredTarget = Number(goal.diamond || data.target || 0);
-            const target = data.period === 'dia' ? Number(data.target || configuredTarget) : configuredTarget;
+            const target = Number(data.target || 0);
             const percent = goalProgressPercent(data.total, goal);
             const period = data.period || 'semana';
             const label = period === 'dia' ? 'Meta Diária' : 'Meta Semanal';
             document.getElementById('period-title').textContent = label;
             document.getElementById('period-date').textContent = formatGoalPeriodDate(period, data.start, data.end);
             document.getElementById('total-vendas').textContent = money(data.total);
-            document.getElementById('meta-valor').textContent = money(target || data.target || 0);
-            document.getElementById('falta-valor').textContent = money(Math.max(0, (target || data.target || 0) - data.total));
+            document.getElementById('meta-valor').textContent = money(target);
+            document.getElementById('falta-valor').textContent = money(Math.max(0, target - data.total));
             document.getElementById('ticket-medio').innerHTML = `${money(data.ticketAverage)} <i data-lucide="trending-up" class="h-3 w-3"></i>`;
-            const metrics = data.dailyMetrics;
-            const targetValue = target || data.target || 0;
+            const targetValue = target;
             const statusMessage = targetValue <= 0
                 ? period === 'dia'
                     ? 'Nenhuma meta diária foi configurada para este vendedor.'
@@ -3891,7 +3882,7 @@
             document.getElementById('goal-status-message').textContent = statusMessage;
             document.getElementById('progress-fill').style.width = `${percent}%`;
             const badge = document.getElementById('badge-nivel');
-            const tier = (target || data.target || 0) <= 0 ? null : data.total >= Number(goal.diamond || 0) ? ['Diamante', 'tier-diamond'] : goal.gold > 0 && data.total >= Number(goal.gold) ? ['Ouro', 'tier-gold'] : goal.silver > 0 && data.total >= Number(goal.silver) ? ['Prata', 'tier-silver'] : goal.bronze > 0 && data.total >= Number(goal.bronze) ? ['Bronze', 'tier-bronze'] : null;
+            const tier = target <= 0 ? null : data.total >= Number(goal.diamond || 0) ? ['Diamante', 'tier-diamond'] : goal.gold > 0 && data.total >= Number(goal.gold) ? ['Ouro', 'tier-gold'] : goal.silver > 0 && data.total >= Number(goal.silver) ? ['Prata', 'tier-silver'] : goal.bronze > 0 && data.total >= Number(goal.bronze) ? ['Bronze', 'tier-bronze'] : null;
             badge.className = tier ? `text-[10px] text-white font-black px-3 py-1 rounded-full uppercase ${tier[1]}` : 'hidden';
             if (tier) badge.textContent = tier[0];
             renderGoalMarkers(goal);
@@ -6214,6 +6205,7 @@
         }
 
         window.activeGoalPeriod = 'dia';
+        window.activeGoalTier = 'bronze';
 
         function switchPeriod(p) {
             const normalizedPeriod = p === 'mes' ? 'semana' : p;
