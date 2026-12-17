@@ -476,9 +476,10 @@
             </div>
             <section class="rounded-[2rem] border border-slate-100 bg-white p-6 shadow-sm">
                 <div class="mb-4"><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Produtos por gênero</h3><p class="mt-1 text-[10px] font-semibold text-slate-400">Vendidos hoje</p></div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="rounded-xl bg-sky-50 p-3"><p class="text-[9px] font-black uppercase tracking-wider text-sky-600">Masculinos</p><p id="dashboard-male-products-count" class="mt-1 text-2xl font-black text-sky-700">0</p></div>
-                    <div class="rounded-xl bg-pink-50 p-3"><p class="text-[9px] font-black uppercase tracking-wider text-pink-600">Femininos</p><p id="dashboard-female-products-count" class="mt-1 text-2xl font-black text-pink-700">0</p></div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-xl bg-sky-50 p-2"><p class="whitespace-nowrap text-[8px] font-black uppercase tracking-wide text-sky-600">Masculino</p><p id="dashboard-male-products-count" class="mt-1 text-xl font-black text-sky-700">0</p></div>
+                    <div class="rounded-xl bg-pink-50 p-2"><p class="whitespace-nowrap text-[8px] font-black uppercase tracking-wide text-pink-600">Feminino</p><p id="dashboard-female-products-count" class="mt-1 text-xl font-black text-pink-700">0</p></div>
+                    <div class="rounded-xl bg-slate-100 p-2"><p class="whitespace-nowrap text-[8px] font-black uppercase tracking-wide text-slate-500">Sem gênero</p><p id="dashboard-ungendered-products-count" class="mt-1 text-xl font-black text-slate-700">0</p></div>
                 </div>
             </section>
         </div>
@@ -678,6 +679,13 @@
         <div class="w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl">
             <div class="flex items-start justify-between border-b border-slate-100 p-5"><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">Nova venda</p><h2 id="new-sale-title" class="mt-1 text-lg font-black text-slate-800">Registrar venda</h2></div><button type="button" id="close-new-sale" aria-label="Fechar" class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button></div>
             <form id="new-sale-form" class="space-y-3 p-5">
+                <div class="rounded-xl border border-amber-200 bg-amber-50">
+                    <button type="button" id="sale-quantity-toggle" aria-expanded="false" aria-controls="sale-quantity-field" class="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[10px] font-black uppercase tracking-wider text-amber-800"><span id="sale-quantity-toggle-label">Lançar vendas atrasadas em lote</span><i data-lucide="chevron-down" class="h-4 w-4 shrink-0"></i></button>
+                    <div id="sale-quantity-field" class="hidden border-t border-amber-200 px-3 py-2.5">
+                        <label class="block text-[10px] font-black uppercase tracking-wider text-amber-800">Quantidade de vendas<input id="sale-quantity-input" type="number" min="1" max="2147483647" step="1" inputmode="numeric" value="1" disabled class="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 outline-none focus:border-amber-400"></label>
+                        <p class="mt-1 text-[10px] leading-relaxed text-amber-700">Informe a quantidade para registrar várias vendas do dia selecionado em um único lançamento.</p>
+                    </div>
+                </div>
                 <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Cliente (opcional)<input id="sale-client-input" maxlength="100" placeholder="Nome do cliente" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
                 <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Valor da venda<input id="sale-value-input" required inputmode="decimal" data-money-input placeholder="R$ 0,00" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
                 <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Data e horário<input id="sale-datetime-input" required type="datetime-local" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
@@ -687,30 +695,6 @@
                     <p id="sale-product-feedback" class="mt-2 min-h-4 text-[10px] font-semibold text-red-500"></p>
                 </div>
                 <div class="flex justify-end gap-2 pt-4"><button type="button" id="cancel-new-sale" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500">Cancelar</button><button type="submit" class="rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white">Registrar</button></div>
-            </form>
-        </div>
-    </div>
-
-    <div id="sales-launch-choice-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="sales-launch-choice-title">
-        <div class="w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl">
-            <div class="flex items-start justify-between"><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">Lançar vendas</p><h2 id="sales-launch-choice-title" class="mt-1 text-lg font-black text-slate-800">Qual tipo de lançamento?</h2></div><button type="button" id="close-sales-launch-choice" aria-label="Fechar" class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="h-4 w-4"></i></button></div>
-            <div class="mt-5 grid gap-3">
-                <button type="button" id="launch-single-sale" class="rounded-2xl border border-slate-200 p-4 text-left hover:border-indigo-300 hover:bg-indigo-50"><span class="block text-sm font-black text-slate-800">Venda individual</span><span class="mt-1 block text-xs text-slate-500">Registrar uma venda normalmente.</span></button>
-                <button type="button" id="launch-late-sales" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left hover:border-amber-300"><span class="block text-sm font-black text-amber-800">Lançar vendas atrasadas</span><span class="mt-1 block text-xs text-amber-700">Informar o total, a quantidade e os produtos de um dia anterior.</span></button>
-            </div>
-        </div>
-    </div>
-
-    <div id="late-sales-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="late-sales-title">
-        <div class="w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl">
-            <div class="flex items-start justify-between border-b border-slate-100 p-5"><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">Lançamento em lote</p><h2 id="late-sales-title" class="mt-1 text-lg font-black text-slate-800">Vendas atrasadas</h2></div><button type="button" id="close-late-sales" aria-label="Fechar" class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="h-4 w-4"></i></button></div>
-            <form id="late-sales-form" class="space-y-3 p-5">
-                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Dia em que as vendas aconteceram<input id="late-sales-date" required type="date" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
-                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Valor total das vendas<input id="late-sales-value" required inputmode="decimal" data-money-input placeholder="R$ 0,00" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
-                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Quantidade de vendas<input id="late-sales-quantity" required type="number" min="1" max="2147483647" step="1" inputmode="numeric" placeholder="Ex.: 5" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
-                <div><p class="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Produtos vendidos</p><div id="late-sale-product-options" class="grid max-h-52 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3"></div><p id="late-sale-product-feedback" class="mt-2 min-h-4 text-[10px] font-semibold text-red-500"></p></div>
-                <p class="rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-800">O sistema registra um único lançamento com a quantidade informada. No relatório, cada produto selecionado conta uma vez, sem multiplicar pela quantidade de vendas.</p>
-                <div class="flex justify-end gap-2 pt-2"><button type="button" id="cancel-late-sales" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500">Cancelar</button><button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-black text-white hover:bg-amber-600">Registrar vendas</button></div>
             </form>
         </div>
     </div>
@@ -4793,14 +4777,13 @@
 
         function aggregateSaleProducts(sales) {
             const productCounts = new Map();
-            const genderCounts = { Masculino: 0, Feminino: 0 };
+            const genderCounts = { Masculino: 0, Feminino: 0, 'Sem gênero': 0 };
             sales.forEach(sale => (Array.isArray(sale.products) ? sale.products : []).forEach(product => {
                 const name = typeof product === 'string' ? product.trim() : String(product?.name || '').trim();
                 if (!name) return;
                 productCounts.set(name, (productCounts.get(name) || 0) + 1);
-                if (product && typeof product === 'object' && (product.gender === 'Masculino' || product.gender === 'Feminino')) {
-                    genderCounts[product.gender] += 1;
-                }
+                const gender = product && typeof product === 'object' ? product.gender : '';
+                genderCounts[gender === 'Masculino' || gender === 'Feminino' ? gender : 'Sem gênero'] += 1;
             }));
             return { productCounts, genderCounts };
         }
@@ -4855,6 +4838,7 @@
             const { productCounts, genderCounts } = aggregateSaleProducts(todaySales);
             document.getElementById('dashboard-male-products-count').textContent = genderCounts.Masculino;
             document.getElementById('dashboard-female-products-count').textContent = genderCounts.Feminino;
+            document.getElementById('dashboard-ungendered-products-count').textContent = genderCounts['Sem gênero'];
             const topProducts = [...productCounts].sort((first, second) => second[1] - first[1]).slice(0, 5);
             document.getElementById('dashboard-top-products').innerHTML = topProducts.length ? topProducts.map(([name, count]) => `<div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"><span class="truncate text-xs font-bold text-slate-600">${escapeHtml(name)}</span><strong class="shrink-0 text-xs font-black text-indigo-600">${count}</strong></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum produto vendido hoje.</p>';
             renderDashboardRanking();
@@ -5246,9 +5230,23 @@
             updateServiceFields();
         }
 
+        function setSaleQuantityMode(enabled) {
+            const field = document.getElementById('sale-quantity-field');
+            const input = document.getElementById('sale-quantity-input');
+            field.classList.toggle('hidden', !enabled);
+            input.disabled = !enabled;
+            input.required = enabled;
+            if (!enabled) input.value = '1';
+            document.getElementById('sale-quantity-toggle').setAttribute('aria-expanded', String(enabled));
+            document.getElementById('sale-quantity-toggle-label').textContent = enabled
+                ? 'Ocultar quantidade de vendas'
+                : 'Lançar vendas atrasadas em lote';
+        }
+
         function openNewSaleModal(selectedDate = null) {
             editingSaleId = null;
             document.getElementById('new-sale-form').reset();
+            setSaleQuantityMode(false);
             document.getElementById('sale-product-feedback').textContent = '';
             const modal = document.getElementById('new-sale-modal');
             modal.classList.remove('hidden');
@@ -5261,49 +5259,13 @@
             renderSaleProductOptions();
         }
 
-        function openSalesLaunchChoice() {
-            const modal = document.getElementById('sales-launch-choice-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeSalesLaunchChoice() {
-            const modal = document.getElementById('sales-launch-choice-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function openLateSalesModal() {
-            const form = document.getElementById('late-sales-form');
-            form.reset();
-            document.getElementById('late-sale-product-feedback').textContent = '';
-            const today = getLocalDateKey();
-            const previousDate = new Date(`${today}T12:00:00`);
-            previousDate.setDate(previousDate.getDate() - 1);
-            const selectedDate = salesSelectedDate === today ? getLocalDateKey(previousDate) : salesSelectedDate;
-            const dateInput = document.getElementById('late-sales-date');
-            dateInput.max = today;
-            dateInput.value = selectedDate > today ? today : selectedDate;
-            const modal = document.getElementById('late-sales-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            renderProductOptionsInto('late-sale-product-options');
-            document.getElementById('late-sales-value').focus();
-            lucide.createIcons();
-        }
-
-        function closeLateSalesModal() {
-            const modal = document.getElementById('late-sales-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
         function openEditSaleModal(sale) {
             editingSaleId = sale.id;
             document.getElementById('sale-client-input').value = sale.client || '';
             document.getElementById('sale-value-input').value = sale.value;
             document.getElementById('sale-datetime-input').value = sale.datetime;
+            setSaleQuantityMode(saleTransactionCount(sale) > 1);
+            document.getElementById('sale-quantity-input').value = String(saleTransactionCount(sale));
             renderSaleProductOptions(sale.products || []);
             const modal = document.getElementById('new-sale-modal');
             modal.classList.remove('hidden');
@@ -5421,14 +5383,6 @@
             const saleModal = document.getElementById('new-sale-modal');
             saleModal.addEventListener('click', event => {
                 if (event.target === saleModal) closeNewSaleModal();
-            });
-            const salesChoiceModal = document.getElementById('sales-launch-choice-modal');
-            salesChoiceModal.addEventListener('click', event => {
-                if (event.target === salesChoiceModal) closeSalesLaunchChoice();
-            });
-            const lateSalesModal = document.getElementById('late-sales-modal');
-            lateSalesModal.addEventListener('click', event => {
-                if (event.target === lateSalesModal) closeLateSalesModal();
             });
             const serviceModal = document.getElementById('service-modal');
             serviceModal.addEventListener('click', event => { if (event.target === serviceModal) closeServiceModal(); });
@@ -5682,7 +5636,7 @@
                     openNewTaskModal(selectedDate);
                 } else if (page === 'sales') {
                     pendingAddDate = null;
-                    openSalesLaunchChoice();
+                    openNewSaleModal(selectedDate);
                 } else if (page === 'conditional') {
                     pendingAddDate = null;
                     openConditionalModal();
@@ -5691,22 +5645,16 @@
                     openServiceModal(null, selectedDate);
                 }
             });
-            document.getElementById('sales-launch-button').addEventListener('click', openSalesLaunchChoice);
-            document.getElementById('close-sales-launch-choice').addEventListener('click', closeSalesLaunchChoice);
-            document.getElementById('launch-single-sale').addEventListener('click', () => {
-                closeSalesLaunchChoice();
-                openNewSaleModal(salesSelectedDate);
-            });
-            document.getElementById('launch-late-sales').addEventListener('click', () => {
-                closeSalesLaunchChoice();
-                openLateSalesModal();
+            document.getElementById('sales-launch-button').addEventListener('click', () => openNewSaleModal(salesSelectedDate));
+            document.getElementById('sale-quantity-toggle').addEventListener('click', () => {
+                const enabled = document.getElementById('sale-quantity-toggle').getAttribute('aria-expanded') !== 'true';
+                setSaleQuantityMode(enabled);
+                if (enabled) document.getElementById('sale-quantity-input').focus();
             });
             document.getElementById('close-new-task').addEventListener('click', closeNewTaskModal);
             document.getElementById('cancel-new-task').addEventListener('click', closeNewTaskModal);
             document.getElementById('close-new-sale').addEventListener('click', closeNewSaleModal);
             document.getElementById('cancel-new-sale').addEventListener('click', closeNewSaleModal);
-            document.getElementById('close-late-sales').addEventListener('click', closeLateSalesModal);
-            document.getElementById('cancel-late-sales').addEventListener('click', closeLateSalesModal);
             document.getElementById('close-service').addEventListener('click', closeServiceModal);
             document.getElementById('cancel-service').addEventListener('click', closeServiceModal);
             document.getElementById('close-conditional').addEventListener('click', closeConditionalModal);
@@ -5789,65 +5737,41 @@
                 const datetime = document.getElementById('sale-datetime-input').value;
                 const value = parseBrazilianNumber(document.getElementById('sale-value-input').value);
                 const products = getSelectedSaleProducts();
+                const batchMode = !document.getElementById('sale-quantity-field').classList.contains('hidden');
+                const quantityInput = document.getElementById('sale-quantity-input');
+                const quantity = batchMode ? Number(quantityInput.value) : 1;
                 if (!datetime || !value || value <= 0 || !products.length) {
                     document.getElementById('sale-product-feedback').textContent = products.length ? '' : 'Escolha pelo menos um produto.';
                     return;
                 }
+                if (!Number.isInteger(quantity) || quantity <= 0 || quantity > 2147483647) return showToast('Informe uma quantidade de vendas válida.');
                 const sales = getSales();
-                const client = document.getElementById('sale-client-input').value.trim();
+                const enteredClient = document.getElementById('sale-client-input').value.trim();
+                const client = enteredClient || (batchMode ? 'Vendas atrasadas' : '');
                 if (!client && !(await confirmMissingClientName('venda'))) return;
                 const selectedSaleDate = pendingAddDate || datetime.slice(0, 10);
-                const launchDate = editingSaleId ? selectedSaleDate : await confirmNonTodayLaunchDate(selectedSaleDate, 'a venda');
+                if (batchMode && selectedSaleDate > getLocalDateKey()) return showToast('Escolha uma data válida, até hoje.');
+                const launchDate = editingSaleId || batchMode
+                    ? selectedSaleDate
+                    : await confirmNonTodayLaunchDate(selectedSaleDate, 'a venda');
                 if (!launchDate) return;
                 const saleDatetime = editingSaleId ? datetime : `${launchDate}T${datetime.slice(11, 16)}`;
-                const sale = { id: editingSaleId || crypto.randomUUID(), client, value, quantity: editingSaleId ? saleTransactionCount(sales.find(item => item.id === editingSaleId)) : 1, datetime: saleDatetime, date: saleDatetime.slice(0, 10), products };
+                const sale = { id: editingSaleId || crypto.randomUUID(), client, value, quantity: editingSaleId && !batchMode ? saleTransactionCount(sales.find(item => item.id === editingSaleId)) : quantity, datetime: saleDatetime, date: saleDatetime.slice(0, 10), products };
                 const updatedSales = editingSaleId ? sales.map(item => item.id === editingSaleId ? sale : item) : [...sales, sale];
                 saveSales(updatedSales);
                 pendingAddDate = null;
+                if (batchMode && !editingSaleId) {
+                    salesSelectedDate = launchDate;
+                    salesWeekStart = launchDate;
+                    salesWeekEnd = launchDate;
+                    salesSelectedMonth = launchDate.slice(0, 7);
+                    showSalesPeriod('day');
+                }
                 event.target.reset();
+                setSaleQuantityMode(false);
                 closeNewSaleModal();
                 refreshVisibleDataViews();
-            });
-            document.getElementById('late-sale-product-options').addEventListener('click', event => {
-                const card = event.target.closest('[data-sale-product]');
-                if (!card || event.target.closest('select')) return;
-                const selected = card.classList.toggle('border-indigo-500');
-                card.classList.toggle('bg-indigo-50', selected);
-                card.classList.toggle('border-slate-200', !selected);
-                renderProductOptionsInto('late-sale-product-options', getSelectedSaleProducts('late-sale-product-options'));
-            });
-            document.getElementById('late-sales-form').addEventListener('submit', event => {
-                event.preventDefault();
-                const date = document.getElementById('late-sales-date').value;
-                const value = parseBrazilianNumber(document.getElementById('late-sales-value').value);
-                const quantity = Number(document.getElementById('late-sales-quantity').value);
-                const products = getSelectedSaleProducts('late-sale-product-options');
-                const feedback = document.getElementById('late-sale-product-feedback');
-                if (!date || date > getLocalDateKey()) return showToast('Escolha uma data válida, até hoje.');
-                if (!Number.isInteger(quantity) || quantity <= 0 || quantity > 2147483647) return showToast('Informe uma quantidade de vendas válida.');
-                if (!Number.isFinite(value) || value <= 0) return showToast('Informe o valor total das vendas.');
-                if (!products.length) {
-                    feedback.textContent = 'Escolha pelo menos um produto.';
-                    return;
-                }
-                const datetime = `${date}T12:00`;
-                saveSales([...getSales(), {
-                    id: crypto.randomUUID(),
-                    client: 'Vendas atrasadas',
-                    value,
-                    quantity,
-                    datetime,
-                    date,
-                    products
-                }]);
-                salesSelectedDate = date;
-                salesWeekStart = date;
-                salesWeekEnd = date;
-                salesSelectedMonth = date.slice(0, 7);
-                closeLateSalesModal();
-                showSalesPeriod('day');
-                refreshVisibleDataViews();
-                showToast(`${quantity} vendas atrasadas registradas.`);
+                if (batchMode && !editingSaleId) showToast(`${quantity} vendas atrasadas registradas.`);
             });
             document.getElementById('service-outcome').addEventListener('change', updateServiceFields);
             document.getElementById('service-product-options').addEventListener('click', event => { const card = event.target.closest('[data-sale-product]'); if (!card || event.target.closest('select')) return; const selected = card.classList.toggle('border-indigo-500'); card.classList.toggle('bg-indigo-50', selected); card.classList.toggle('border-slate-200', !selected); renderProductOptionsInto('service-product-options', getSelectedSaleProducts('service-product-options')); });
