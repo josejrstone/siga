@@ -1352,7 +1352,7 @@
                 }
             }
             const requests = [];
-            const addRequest = (table, storageKey, column, value) => requests.push({ table, storageKey, column, value });
+            const addRequest = (table, storageKey, column, value, select = '*', rankingSummaryOnly = false) => requests.push({ table, storageKey, column, value, select, rankingSummaryOnly });
             if (!session) {
                 addRequest('lojas', lojasStorageKey);
                 addRequest('perfis', usuariosStorageKey);
@@ -1370,6 +1370,9 @@
                 const managerStoreView = session.role === 'gerente' && !session.viewingUserId;
                 const ownerColumn = managerStoreView ? 'loja_id' : null;
                 const ownerValue = managerStoreView ? session.lojaId : userId;
+                if (session.role === 'vendedor' || session.viewingUserId) {
+                    addRequest('vendas', `siga-vendas-ranking::${session.lojaId}`, 'loja_id', session.lojaId, 'id,vendedor_id,data_hora,valor', true);
+                }
                 addRequest('tarefas', 'siga-tarefas', ownerColumn || 'responsavel_id', ownerValue);
                 addRequest('vendas', 'siga-vendas', ownerColumn || 'vendedor_id', ownerValue);
                 addRequest('atendimentos', 'siga-atendimentos', ownerColumn || 'vendedor_id', ownerValue);
@@ -1380,8 +1383,8 @@
                 addRequest('conteudos', 'siga-conteudos');
                 addRequest('atendimento_resultados', 'siga-atendimento-resultados', 'loja_id', session.lojaId);
             }
-            await Promise.all(requests.map(async ({ table, storageKey, column, value }) => {
-                let query = table === 'perfis' ? sigaSupabase.from(table).select('id,loja_id,nome,cargo,username,slug,full_slug,created_at') : sigaSupabase.from(table).select('*');
+            await Promise.all(requests.map(async ({ table, storageKey, column, value, select, rankingSummaryOnly }) => {
+                let query = sigaSupabase.from(table).select(table === 'perfis' ? 'id,loja_id,nome,cargo,username,slug,full_slug,created_at' : select);
                 if (column && value) query = query.eq(column, value);
                 const { data, error } = await query;
                 if (error) {
@@ -1390,6 +1393,21 @@
                 }
                 if (!data) {
                     console.warn(`Resposta sem dados ao carregar ${table} do Supabase.`);
+                    return;
+                }
+                if (rankingSummaryOnly) {
+                    const summary = data.map(row => {
+                        const datetime = row.data_hora || '';
+                        const parsedDate = new Date(datetime);
+                        return {
+                            id: row.id,
+                            sellerId: row.vendedor_id,
+                            datetime,
+                            date: Number.isNaN(parsedDate.getTime()) ? String(datetime).slice(0, 10) : getLocalDateKey(parsedDate),
+                            value: Number(row.valor || 0)
+                        };
+                    });
+                    writeStoredList(storageKey, summary);
                     return;
                 }
                 const list = data.map(row => table === 'lojas' ? { ...row, name: row.nome ?? row.name, createdAt: row.criado_em ?? row.created_at ?? row.createdAt } : table === 'perfis' ? publicProfileFromRow(row) : databaseRowToApp(table, row));
@@ -1432,7 +1450,7 @@
 
         function getStorageRetentionDays(storageKey) {
             if (storageKey === 'siga-metas' || storageKey === 'siga-metas-semanais' || storageKey.startsWith('siga-vendas-loja')) return 365;
-            if (storageKey === 'siga-vendas' || storageKey.startsWith('siga-vendas::') || storageKey === 'siga-atendimentos' || storageKey.startsWith('siga-atendimentos::') || storageKey === 'siga-condicionais' || storageKey.startsWith('siga-condicionais::') || storageKey === 'siga-humor-registros') return 60;
+            if (storageKey === 'siga-vendas' || storageKey.startsWith('siga-vendas::') || storageKey.startsWith('siga-vendas-ranking::') || storageKey === 'siga-atendimentos' || storageKey.startsWith('siga-atendimentos::') || storageKey === 'siga-condicionais' || storageKey.startsWith('siga-condicionais::') || storageKey === 'siga-humor-registros') return 60;
             return null;
         }
 
@@ -2834,7 +2852,31 @@
         });
 
         function getSalesForUser(userId) {
-            try { return JSON.parse(localStorage.getItem(`siga-vendas::${userId}`)) || []; } catch (error) { return []; }
+            try { const sales = JSON.parse(localStorage.getItem(`siga-vendas::${userId}`)); return Array.isArray(sales) ? sales : []; } catch (error) { return []; }
+        }
+
+        function salesForDashboardRanking(sellers, session) {
+            if (!session?.lojaId) return [];
+            const rankingKey = `siga-vendas-ranking::${session.lojaId}`;
+            const hasStoreRanking = localStorage.getItem(rankingKey) !== null;
+            const sales = hasStoreRanking
+                ? readStoredList(rankingKey)
+                : sellers.flatMap(seller => getSalesForUser(seller.id).map(sale => ({ ...sale, sellerId: seller.id })));
+            const currentUserId = effectiveUserId();
+            if (currentUserId && sellers.some(seller => String(seller.id) === String(currentUserId))) {
+                const otherSellerSales = sales.filter(sale => String(sale.sellerId || sale.userId) !== String(currentUserId));
+                return [...otherSellerSales, ...getSales().map(sale => ({ ...sale, sellerId: currentUserId }))];
+            }
+            return sales;
+        }
+
+        function dashboardRankingSaleDate(sale) {
+            const datetime = sale.datetime || sale.data_hora;
+            if (datetime) {
+                const parsedDate = new Date(datetime);
+                if (!Number.isNaN(parsedDate.getTime())) return getLocalDateKey(parsedDate);
+            }
+            return String(sale.date || sale.data || '').slice(0, 10);
         }
 
         function rankingDateRange() {
@@ -2857,9 +2899,18 @@
             const session = getSession();
             const range = rankingDateRange();
             const sellers = getUsuarios().filter(user => user.lojaId === session?.lojaId && user.role === 'vendedor');
+            const storeSales = salesForDashboardRanking(sellers, session);
+            const totals = new Map();
+            storeSales.forEach(sale => {
+                const sellerId = String(sale.sellerId || sale.userId || '');
+                const saleDate = dashboardRankingSaleDate(sale);
+                const value = Number(sale.value || 0);
+                if (!sellerId || saleDate < range.start || saleDate > range.end || !Number.isFinite(value)) return;
+                totals.set(sellerId, (totals.get(sellerId) || 0) + value);
+            });
             const ranking = sellers.map(seller => ({
                 ...seller,
-                total: getSalesForUser(seller.id).filter(sale => sale.date >= range.start && sale.date <= range.end).reduce((sum, sale) => sum + Number(sale.value || 0), 0)
+                total: totals.get(String(seller.id)) || 0
             })).sort((first, second) => second.total - first.total || first.name.localeCompare(second.name, 'pt-BR')).slice(0, 3);
             title.textContent = `Ranking ${range.label}`;
             if (!ranking.length) {
