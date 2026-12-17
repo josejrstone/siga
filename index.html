@@ -525,13 +525,16 @@
     <section id="sales-page" class="hidden max-w-5xl mx-auto p-4 space-y-6">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div><div class="flex items-center gap-3"><button type="button" data-back-dashboard aria-label="Voltar ao início" class="hidden h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 md:flex"><i data-lucide="arrow-left" class="h-4 w-4"></i></button><h2 class="text-2xl font-black text-slate-800">Minhas Vendas</h2></div><p id="sales-period-label" class="mt-1 text-xs font-medium text-slate-500">Resumo do dia</p></div>
-            <div class="flex rounded-xl bg-slate-100 p-1">
-                <button type="button" data-sales-period="day" class="sales-period-button rounded-lg bg-white px-3 py-2 text-[10px] font-black text-indigo-600 shadow-sm">Dia</button>
-                <button type="button" data-sales-period="week" class="sales-period-button rounded-lg px-3 py-2 text-[10px] font-black text-slate-400">Semana</button>
-                <button type="button" data-sales-period="month" class="sales-period-button rounded-lg px-3 py-2 text-[10px] font-black text-slate-400">Mês</button>
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex rounded-xl bg-slate-100 p-1">
+                    <button type="button" data-sales-period="day" class="sales-period-button rounded-lg bg-white px-3 py-2 text-[10px] font-black text-indigo-600 shadow-sm">Dia</button>
+                    <button type="button" data-sales-period="week" class="sales-period-button rounded-lg px-3 py-2 text-[10px] font-black text-slate-400">Semana</button>
+                    <button type="button" data-sales-period="month" class="sales-period-button rounded-lg px-3 py-2 text-[10px] font-black text-slate-400">Mês</button>
+                </div>
+                <button type="button" id="sales-launch-button" class="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-black text-white shadow-sm hover:bg-emerald-600"><i data-lucide="plus" class="h-4 w-4"></i>Lançar vendas</button>
             </div>
         </div>
-        <div class="rounded-[2rem] bg-indigo-600 p-6 text-white shadow-lg shadow-indigo-100"><p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-100">Volume de vendas</p><p id="sales-total" class="mt-2 text-4xl font-black">R$ 0,00</p><p id="sales-count" class="mt-1 text-xs font-semibold text-indigo-100">0 registros</p></div>
+        <div class="rounded-[2rem] bg-indigo-600 p-6 text-white shadow-lg shadow-indigo-100"><p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-100">Volume de vendas</p><p id="sales-total" class="mt-2 text-4xl font-black">R$ 0,00</p><p id="sales-count" class="mt-1 text-xs font-semibold text-indigo-100">0 vendas · 0 lançamentos</p></div>
         <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
             <div id="sales-date-carousel" class="date-carousel flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1"></div>
             <div id="sales-week-days" class="mt-3 hidden grid gap-3 md:grid-cols-2">
@@ -578,6 +581,7 @@
         <div class="flex items-center gap-3"><button type="button" data-back-dashboard aria-label="Voltar ao início" class="hidden h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 md:flex"><i data-lucide="arrow-left" class="h-4 w-4"></i></button><div><h2 class="text-2xl font-black text-slate-800">Prospecção</h2><p class="mt-1 text-xs font-medium text-slate-500">Fale com seus contatos usando mensagens prontas.</p></div></div>
         <section class="rounded-[2rem] border border-sky-100 bg-white p-5 shadow-sm"><div class="grid gap-4 md:grid-cols-3"><label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Data<input id="prospecting-date" type="date" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold outline-none"></label><label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Lista de contatos<span class="mt-1 block text-[9px] font-semibold normal-case tracking-normal text-slate-400">Escolha uma lista por vez</span><select id="prospecting-list-select" size="3" class="prospecting-picker mt-1 w-full rounded-xl border px-2 py-1.5 text-sm font-bold outline-none"></select></label><label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Mensagens prontas<span class="mt-1 block text-[9px] font-semibold normal-case tracking-normal text-slate-400">Selecione somente as mensagens deste envio</span><select id="prospecting-message-select" multiple size="3" class="prospecting-picker mt-1 w-full rounded-xl border px-2 py-1.5 text-sm font-bold outline-none"></select></label></div><p id="prospecting-availability" class="mt-3 rounded-xl bg-sky-50 px-3 py-2 text-[10px] font-bold text-sky-700"></p><div class="mt-3 rounded-2xl border border-slate-100 bg-slate-50 p-4"><p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Texto da mensagem</p><p id="prospecting-message-preview" class="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-600"></p><p class="mt-2 text-[10px] text-slate-400">As mensagens selecionadas serão embaralhadas e usadas uma vez cada antes de repetir.</p></div></section>
         <div id="prospecting-contacts" class="space-y-2"></div>
+        <button type="button" id="prospecting-contacts-show-more" class="hidden w-full rounded-xl border border-sky-200 bg-white px-4 py-3 text-xs font-black text-sky-700 hover:bg-sky-50">Mostrar mais contatos</button>
         <section class="rounded-[2rem] border border-slate-100 bg-white p-5 shadow-sm"><div class="flex items-center justify-between gap-3"><h3 class="text-sm font-black uppercase tracking-wider text-slate-800">Meus conteúdos</h3><span class="text-[10px] font-bold text-slate-400">Somente você pode editar</span></div><div id="prospecting-personal-library" class="mt-3 grid gap-2 md:grid-cols-2"></div></section>
     </section>
 
@@ -672,6 +676,30 @@
                     <p id="sale-product-feedback" class="mt-2 min-h-4 text-[10px] font-semibold text-red-500"></p>
                 </div>
                 <div class="flex justify-end gap-2 pt-4"><button type="button" id="cancel-new-sale" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500">Cancelar</button><button type="submit" class="rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white">Registrar</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="sales-launch-choice-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="sales-launch-choice-title">
+        <div class="w-full max-w-md rounded-[2rem] bg-white p-5 shadow-2xl">
+            <div class="flex items-start justify-between"><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">Lançar vendas</p><h2 id="sales-launch-choice-title" class="mt-1 text-lg font-black text-slate-800">Qual tipo de lançamento?</h2></div><button type="button" id="close-sales-launch-choice" aria-label="Fechar" class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="h-4 w-4"></i></button></div>
+            <div class="mt-5 grid gap-3">
+                <button type="button" id="launch-single-sale" class="rounded-2xl border border-slate-200 p-4 text-left hover:border-indigo-300 hover:bg-indigo-50"><span class="block text-sm font-black text-slate-800">Venda individual</span><span class="mt-1 block text-xs text-slate-500">Registrar uma venda normalmente.</span></button>
+                <button type="button" id="launch-late-sales" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-left hover:border-amber-300"><span class="block text-sm font-black text-amber-800">Lançar vendas atrasadas</span><span class="mt-1 block text-xs text-amber-700">Informar o total, a quantidade e os produtos de um dia anterior.</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="late-sales-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="late-sales-title">
+        <div class="w-full max-w-md overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div class="flex items-start justify-between border-b border-slate-100 p-5"><div><p class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">Lançamento em lote</p><h2 id="late-sales-title" class="mt-1 text-lg font-black text-slate-800">Vendas atrasadas</h2></div><button type="button" id="close-late-sales" aria-label="Fechar" class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="h-4 w-4"></i></button></div>
+            <form id="late-sales-form" class="space-y-3 p-5">
+                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Dia em que as vendas aconteceram<input id="late-sales-date" required type="date" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
+                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Valor total das vendas<input id="late-sales-value" required inputmode="decimal" data-money-input placeholder="R$ 0,00" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
+                <label class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Quantidade de vendas<input id="late-sales-quantity" required type="number" min="1" max="2147483647" step="1" inputmode="numeric" placeholder="Ex.: 5" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-indigo-400"></label>
+                <div><p class="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Produtos vendidos</p><div id="late-sale-product-options" class="grid max-h-52 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3"></div><p id="late-sale-product-feedback" class="mt-2 min-h-4 text-[10px] font-semibold text-red-500"></p></div>
+                <p class="rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-800">O sistema registra um único lançamento com a quantidade informada. Os produtos selecionados serão associados a cada venda desse lote nos relatórios.</p>
+                <div class="flex justify-end gap-2 pt-2"><button type="button" id="cancel-late-sales" class="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500">Cancelar</button><button type="submit" class="rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-black text-white hover:bg-amber-600">Registrar vendas</button></div>
             </form>
         </div>
     </div>
@@ -954,7 +982,7 @@
             const userId = normalizedTask.userId || normalizedTask.ownerId || normalizedTask.vendedorId || normalizedTask.responsavel_id || normalizedTask.vendorId || scopedUserId || effectiveUserId();
             const lojaId = resolveStoreId(item.lojaId, userId);
             if (table === 'tarefas') return { id: item.id, loja_id: lojaId, titulo: item.title, horario: item.time, owner: item.owner || 'user', responsavel_id: userId, concluida: item.completed, observacao: item.observation || '', data: item.date ? String(item.date).slice(0, 10) : null, serie_id: item.seriesId || null, dias_repeticao: item.repeatDays || null };
-            if (table === 'vendas') return { id: item.id, loja_id: getSession()?.lojaId || null, vendedor_id: userId, cliente: item.client || '', valor: item.value, data_hora: item.datetime || item.dateTime, produtos: item.products || [] };
+            if (table === 'vendas') return { id: item.id, loja_id: getSession()?.lojaId || null, vendedor_id: userId, cliente: item.client || '', valor: item.value, quantidade_vendas: saleTransactionCount(item), data_hora: item.datetime || item.dateTime, produtos: item.products || [] };
             if (table === 'atendimentos') return { id: item.id, loja_id: getSession()?.lojaId || null, vendedor_id: userId, cliente: item.client || '', resultado: item.outcome, resultado_label: item.outcomeLabel || '', valor: item.value || 0, telefone: item.phone || '', observacao: item.notes || '', produtos: item.products || [], produtos_apresentados: item.shownProducts || [], demanda: item.demand || '', venda_id: item.saleId || null, condicional_id: item.conditionalId || null, data_hora: item.datetime || item.dateTime };
             if (table === 'condicionais') return { id: item.id, loja_id: getSession()?.lojaId || null, vendedor_id: userId, cliente: item.client, telefone: item.phone, observacao: item.observation || '', produtos: item.products || [], prazo: item.dueDate || null, status: item.status || 'aberta', task_id: item.taskId || null, created_at: item.createdAt };
             if (table === 'metas') return { id: item.id, loja_id: item.lojaId || lojaId, vendedor_id: item.userId || userId, semana_inicio: item.weekStart, semana_fim: item.weekEnd, bronze: Number(item.bronze || 0), prata: Number(item.silver || 0), ouro: Number(item.gold || 0), diamante: Number(item.diamond || item.value || 0), mes_referencia: `${item.month || item.weekStart?.slice(0, 7) || new Date().toISOString().slice(0, 7)}-01`, mensal_bronze: Number(item.monthlyBronze || 0), mensal_prata: Number(item.monthlySilver || 0), mensal_ouro: Number(item.monthlyGold || 0), mensal_diamante: Number(item.monthlyDiamond || 0), meta_mensal: Number(item.monthly || item.monthlyDiamond || 0) };
@@ -989,7 +1017,7 @@
                     repeatDays: row.dias_repeticao ?? row.repeatDays
                 };
             }
-            if (table === 'vendas') { const datetime = row.data_hora ?? row.datetime; return { ...row, userId: row.vendedor_id ?? row.userId, client: row.cliente ?? row.client ?? '', value: row.valor ?? row.value, datetime, date: row.data ?? row.date ?? String(datetime || '').slice(0, 10), products: row.produtos ?? row.products ?? [] }; }
+            if (table === 'vendas') { const datetime = row.data_hora ?? row.datetime; return { ...row, userId: row.vendedor_id ?? row.userId, client: row.cliente ?? row.client ?? '', value: row.valor ?? row.value, quantity: row.quantidade_vendas ?? row.quantity ?? 1, datetime, date: row.data ?? row.date ?? String(datetime || '').slice(0, 10), products: row.produtos ?? row.products ?? [] }; }
             if (table === 'atendimentos') { const datetime = row.data_hora ?? row.datetime; return { ...row, userId: row.vendedor_id ?? row.userId, client: row.cliente ?? row.client ?? '', outcome: row.resultado ?? row.outcome, outcomeLabel: row.resultado_label ?? row.outcomeLabel, value: row.valor ?? row.value ?? 0, phone: row.telefone ?? row.phone ?? '', notes: row.observacao ?? row.notes ?? '', products: row.produtos ?? row.products ?? [], shownProducts: row.produtos_apresentados ?? row.shownProducts ?? [], demand: row.demanda ?? row.demand ?? '', saleId: row.venda_id ?? row.saleId, conditionalId: row.condicional_id ?? row.conditionalId, datetime, date: row.data ?? row.date ?? String(datetime || '').slice(0, 10) }; }
             if (table === 'condicionais') return { ...row, userId: row.vendedor_id ?? row.userId, client: row.cliente ?? row.client, phone: row.telefone ?? row.phone, observation: row.observacao ?? row.observation ?? '', products: row.produtos ?? row.products ?? [], dueDate: row.prazo ?? row.dueDate, status: row.status ?? 'aberta', taskId: row.task_id ?? row.taskId, createdAt: row.created_at ?? row.createdAt };
             if (table === 'metas') return { ...row, lojaId: row.loja_id, userId: row.vendedor_id, weekStart: row.semana_inicio, weekEnd: row.semana_fim, bronze: Number(row.bronze || 0), silver: Number(row.prata || 0), gold: Number(row.ouro || 0), diamond: Number(row.diamante || 0), month: String(row.mes_referencia || '').slice(0, 7), monthlyBronze: Number(row.mensal_bronze ?? 0), monthlySilver: Number(row.mensal_prata ?? 0), monthlyGold: Number(row.mensal_ouro ?? 0), monthlyDiamond: Number(row.mensal_diamante ?? row.meta_mensal ?? 0), monthly: Number(row.mensal_diamante ?? row.meta_mensal ?? 0) };
@@ -2036,6 +2064,9 @@
         let prospectingSelectedDays = new Set();
         let personalProspectingSelectedDays = new Set();
         let personalProspectingSelectedDates = new Set();
+        const prospectingContactsPageSize = 30;
+        let prospectingContactDisplayLimit = prospectingContactsPageSize;
+        let prospectingContactSelectionKey = '';
         const prospectingMessageRotationKey = 'siga-prospecting-message-rotation';
 
         function shuffleProspectingMessages(messageIds) {
@@ -2126,7 +2157,8 @@
         }
 
         function renderProspectingPage() {
-            const resetMessages = arguments[0]?.resetMessages === true;
+            const options = arguments[0] || {};
+            const resetMessages = options.resetMessages === true;
             const listSelect = document.getElementById('prospecting-list-select');
             const messageSelect = document.getElementById('prospecting-message-select');
             if (!listSelect || !messageSelect) return;
@@ -2142,13 +2174,22 @@
             selectedMessageIds.forEach(id => { const option = [...messageSelect.options].find(item => item.value === id); if (option) option.selected = true; });
             const selectedLists = lists.filter(item => selectedListIds.includes(item.id));
             const selectedMessages = messages.filter(item => selectedMessageIds.includes(item.id));
+            const contactSelectionKey = JSON.stringify([prospectingSelectedDate, selectedLists.map(list => list.id)]);
+            if (options.resetContacts === true || contactSelectionKey !== prospectingContactSelectionKey) {
+                prospectingContactDisplayLimit = prospectingContactsPageSize;
+                prospectingContactSelectionKey = contactSelectionKey;
+            }
             document.getElementById('prospecting-date').value = prospectingSelectedDate;
             document.getElementById('prospecting-availability').textContent = selectedLists.length ? `${selectedLists.reduce((total, list) => total + assignedProspectingContacts(list).length, 0)} contato(s) nas listas selecionadas.` : 'Nenhuma lista disponível para hoje.';
             const previewMessage = selectedMessages[0];
             const sellerName = getUsuarios().find(user => user.id === effectiveUserId())?.name || getSession()?.name || 'Vendedor';
             document.getElementById('prospecting-message-preview').textContent = previewMessage ? previewMessage.body.replace(/\{\{\s*nome\s*\}\}/gi, 'Nome do cliente').replace(/\{\{\s*(?:vendedor|vendedor_nome)\s*\}\}/gi, sellerName) : 'Nenhuma mensagem selecionada.';
             const contacts = [...new Map(selectedLists.flatMap(list => assignedProspectingContacts(list, prospectingSelectedDate).map(contact => [`${list.id}:${contact.id}`, { ...contact, sourceListId: list.id }]))).values()].sort((first, second) => Number(first.sent) - Number(second.sent) || first.name.localeCompare(second.name, 'pt-BR'));
-            document.getElementById('prospecting-contacts').innerHTML = contacts.length ? contacts.map(contact => `<article class="flex flex-col gap-3 rounded-2xl border ${contact.sent ? 'border-emerald-200 bg-emerald-50' : 'border-slate-100 bg-white'} p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"><div class="min-w-0"><p class="truncate text-sm font-black text-slate-800">${escapeHtml(contact.name)}</p><p class="mt-1 text-xs font-semibold text-slate-400">${escapeHtml(contact.phone)}</p></div><button type="button" data-send-prospecting="${contact.id}" data-send-list="${contact.sourceListId}" class="flex shrink-0 items-center justify-center gap-2 rounded-xl ${contact.sent ? 'bg-emerald-500' : 'bg-green-600'} px-4 py-2.5 text-xs font-black text-white hover:brightness-105"><i data-lucide="${contact.sent ? 'check' : 'message-circle'}" class="h-4 w-4"></i>${contact.sent ? 'Mensagem enviada' : 'Enviar no WhatsApp'}</button></article>`).join('') : '<p class="rounded-2xl bg-white p-5 text-xs text-slate-400">Nenhum contato atribuído para as listas selecionadas.</p>';
+            const visibleContacts = contacts.slice(0, prospectingContactDisplayLimit);
+            document.getElementById('prospecting-contacts').innerHTML = contacts.length ? visibleContacts.map(contact => `<article class="flex flex-col gap-3 rounded-2xl border ${contact.sent ? 'border-emerald-200 bg-emerald-50' : 'border-slate-100 bg-white'} p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"><div class="min-w-0"><p class="truncate text-sm font-black text-slate-800">${escapeHtml(contact.name)}</p><p class="mt-1 text-xs font-semibold text-slate-400">${escapeHtml(contact.phone)}</p></div><button type="button" data-send-prospecting="${contact.id}" data-send-list="${contact.sourceListId}" class="flex shrink-0 items-center justify-center gap-2 rounded-xl ${contact.sent ? 'bg-emerald-500' : 'bg-green-600'} px-4 py-2.5 text-xs font-black text-white hover:brightness-105"><i data-lucide="${contact.sent ? 'check' : 'message-circle'}" class="h-4 w-4"></i>${contact.sent ? 'Mensagem enviada' : 'Enviar no WhatsApp'}</button></article>`).join('') : '<p class="rounded-2xl bg-white p-5 text-xs text-slate-400">Nenhum contato atribuído para as listas selecionadas.</p>';
+            const showMoreButton = document.getElementById('prospecting-contacts-show-more');
+            showMoreButton.classList.toggle('hidden', contacts.length <= visibleContacts.length);
+            showMoreButton.textContent = `Mostrar mais contatos (${contacts.length - visibleContacts.length})`;
             renderPersonalProspectingLibrary();
             lucide.createIcons();
             updateNavigationNotifications();
@@ -2873,7 +2914,7 @@
             const filtered = sales.filter(sale => (!selectedSeller || sale.sellerId === selectedSeller) && sale.date >= start && sale.date <= end);
             const grouped = filtered.reduce((result, sale) => { result[sale.sellerName] = (result[sale.sellerName] || 0) + Number(sale.value || 0); return result; }, {});
             document.getElementById('manager-report-total').textContent = money(filtered.reduce((sum, sale) => sum + Number(sale.value || 0), 0));
-            document.getElementById('manager-report-count').textContent = filtered.length;
+            document.getElementById('manager-report-count').textContent = filtered.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
             document.getElementById('manager-store-goal-total').textContent = money(0);
             document.getElementById('manager-report-list').innerHTML = Object.keys(grouped).length ? Object.entries(grouped).map(([name, value]) => `<div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2"><span class="text-xs font-bold text-slate-700">${escapeHtml(name)}</span><strong class="text-sm font-black text-indigo-600">${money(value)}</strong></div>`).join('') : '<p class="text-xs text-slate-400">Nenhuma venda no período.</p>';
             renderManagerStoreSales();
@@ -3668,8 +3709,9 @@
             const originalDaily = businessDays ? weeklyTarget / businessDays : weeklyTarget;
             const balance = Math.max(0, weeklyTarget - realized);
             const adjustedDaily = remainingDays ? Math.max(originalDaily, balance / remainingDays) : originalDaily;
-            const currentTicket = realizedSales.length ? realized / realizedSales.length : 0;
-            const averageTransactionsPerDay = elapsedDays ? realizedSales.length / elapsedDays : 1;
+            const transactionCount = realizedSales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
+            const currentTicket = transactionCount ? realized / transactionCount : 0;
+            const averageTransactionsPerDay = elapsedDays ? transactionCount / elapsedDays : 1;
             const requiredTicket = adjustedDaily / Math.max(1, averageTransactionsPerDay);
             return { originalDaily, adjustedDaily, realized, balance, elapsedDays, remainingDays, currentTicket, requiredTicket };
         }
@@ -3688,9 +3730,10 @@
         }
 
         function buildDailyGoalInsight(target, realized, services, sales) {
-            const attendanceCount = services.length;
-            const conversionCount = services.filter(service => service.outcome === 'converted').length;
-            const ticketAverage = sales.length ? realized / sales.length : 0;
+            const attendanceCount = services.reduce((sum, service) => sum + saleTransactionCount(service), 0);
+            const conversionCount = services.filter(service => service.outcome === 'converted').reduce((sum, service) => sum + saleTransactionCount(service), 0);
+            const salesCount = sales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
+            const ticketAverage = salesCount ? realized / salesCount : 0;
             const conversionRate = attendanceCount ? conversionCount / attendanceCount : 0;
             const gap = Math.max(0, target - realized);
             const summary = `Hoje: ${attendanceCount} atendimento${attendanceCount === 1 ? '' : 's'}, ${conversionCount} venda${conversionCount === 1 ? '' : 's'} e ticket médio de ${money(ticketAverage)}. ${money(realized)} realizados de ${money(target)}.`;
@@ -3703,9 +3746,10 @@
         }
 
         function buildWeeklyGoalInsight(target, realized, services, sales, remainingDays, elapsedDays) {
-            const attendanceCount = services.length;
-            const conversionCount = services.filter(service => service.outcome === 'converted').length;
-            const ticketAverage = sales.length ? realized / sales.length : 0;
+            const attendanceCount = services.reduce((sum, service) => sum + saleTransactionCount(service), 0);
+            const conversionCount = services.filter(service => service.outcome === 'converted').reduce((sum, service) => sum + saleTransactionCount(service), 0);
+            const salesCount = sales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
+            const ticketAverage = salesCount ? realized / salesCount : 0;
             const conversionRate = attendanceCount ? conversionCount / attendanceCount : 0;
             const gap = Math.max(0, target - realized);
             const summary = `Nesta semana: ${attendanceCount} atendimento${attendanceCount === 1 ? '' : 's'}, ${conversionCount} venda${conversionCount === 1 ? '' : 's'} convertida${conversionCount === 1 ? '' : 's'} e ticket médio de ${money(ticketAverage)}.`;
@@ -3723,7 +3767,7 @@
                 const openOpportunities = attendanceCount - conversionCount;
                 if (neededConversions <= openOpportunities) recommendations.push(`converta ${neededConversions} oportunidade${neededConversions === 1 ? '' : 's'} já atendida${neededConversions === 1 ? '' : 's'} nesta semana`);
             }
-            const averageSalesPerDay = elapsedDays ? sales.length / elapsedDays : 0;
+            const averageSalesPerDay = elapsedDays ? salesCount / elapsedDays : 0;
             if (ticketAverage > 0 && averageSalesPerDay > 0) {
                 const targetTicket = dailyGap / averageSalesPerDay;
                 const ticketIncrease = Math.max(0, targetTicket - ticketAverage);
@@ -3762,7 +3806,8 @@
             const target = period === 'dia' ? todayMetrics.adjustedDaily : weekTarget;
             const goalValues = period === 'dia' ? adjustDailyGoalValues(configuredValues, todayMetrics.adjustedDaily) : configuredValues;
             const ticketSales = sales.filter(sale => sale.date >= salesStart && sale.date <= salesEnd);
-            const ticketAverage = ticketSales.length ? total / ticketSales.length : 0;
+            const ticketCount = ticketSales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
+            const ticketAverage = ticketCount ? total / ticketCount : 0;
             const elapsedWeekEnd = today < weekly.weekEnd ? today : weekly.weekEnd;
             const weeklySalesToDate = weeklySales.filter(sale => sale.date <= elapsedWeekEnd);
             const weeklyServicesToDate = allServiceRecords().filter(service => {
@@ -4698,6 +4743,10 @@
         }
 
         function salesStorageKey() { return scopedKey('siga-vendas'); }
+        function saleTransactionCount(sale) {
+            const quantity = Number(sale?.quantity ?? sale?.quantidade_vendas ?? 1);
+            return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
+        }
         function saleProducts() { return getProducts().map(product => product.name); }
         function productsWithGender() { return new Set(getProducts().filter(product => product.gender).map(product => product.name)); }
         let salesPeriod = 'day';
@@ -4716,6 +4765,7 @@
                     id: service.saleId,
                     client: service.client || '',
                     value: Number(service.value || 0),
+                    quantity: service.quantity ?? 1,
                     datetime: service.datetime,
                     date: service.date || String(service.datetime || '').slice(0, 10),
                     products: service.products || []
@@ -4766,15 +4816,16 @@
             const total = periodSales.reduce((sum, sale) => sum + Number(sale.value), 0);
             document.getElementById('sales-month-selector').value = salesSelectedMonth;
             document.getElementById('sales-total').textContent = money(total);
-            document.getElementById('sales-count').textContent = `${periodSales.length} registro${periodSales.length === 1 ? '' : 's'}`;
+            const transactionCount = periodSales.reduce((sum, sale) => sum + saleTransactionCount(sale), 0);
+            document.getElementById('sales-count').textContent = `${transactionCount} venda${transactionCount === 1 ? '' : 's'} · ${periodSales.length} lançamento${periodSales.length === 1 ? '' : 's'}`;
             const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(`${salesSelectedMonth}-01T12:00:00`));
             document.getElementById('sales-month-label').textContent = monthLabel;
             document.getElementById('sales-period-label').textContent = salesPeriod === 'day' ? `Vendas de ${new Date(`${salesSelectedDate}T12:00:00`).toLocaleDateString('pt-BR')}` : salesPeriod === 'month' ? `Vendas de ${monthLabel}` : `Vendas de ${new Date(`${salesWeekStart}T12:00:00`).toLocaleDateString('pt-BR')} até ${new Date(`${salesWeekEnd}T12:00:00`).toLocaleDateString('pt-BR')}`;
             const productsReport = {};
-            periodSales.forEach(sale => (sale.products || []).forEach(product => { const key = product.name || product; productsReport[key] = (productsReport[key] || 0) + 1; }));
+            periodSales.forEach(sale => (sale.products || []).forEach(product => { const key = product.name || product; productsReport[key] = (productsReport[key] || 0) + saleTransactionCount(sale); }));
             const reportEntries = Object.entries(productsReport).sort((first, second) => second[1] - first[1]);
             document.getElementById('sales-products-report').innerHTML = reportEntries.length ? reportEntries.map(([name, quantity]) => `<div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2"><span class="text-xs font-bold text-slate-600">${escapeHtml(name)}</span><strong class="text-xs font-black text-indigo-600">${quantity}</strong></div>`).join('') : '<p class="text-xs text-slate-400">Nenhum produto registrado neste período.</p>';
-            document.getElementById('sales-list').innerHTML = periodSales.length ? periodSales.map(sale => `<article class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div><p class="text-sm font-bold text-slate-700">${escapeHtml(sale.client || 'Cliente não informado')}</p><p class="mt-1 text-[10px] font-semibold text-slate-400">${new Date(sale.datetime).toLocaleDateString('pt-BR')} às ${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</p></div><div class="flex items-center gap-2"><strong class="text-sm font-black text-emerald-600">${money(sale.value)}</strong><button type="button" data-edit-sale="${sale.id}" aria-label="Editar venda" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-indigo-600"><i data-lucide="pencil" class="h-4 w-4"></i></button><button type="button" data-delete-sale="${sale.id}" aria-label="Excluir venda" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button></div></div><div class="mt-3 flex flex-wrap gap-1">${(sale.products || []).map(product => `<span class="rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-600">${escapeHtml(product.name || product)}${product.gender ? ` · ${escapeHtml(product.gender)}` : ''}</span>`).join('')}</div></article>`).join('') : '<p class="rounded-2xl bg-white p-5 text-xs text-slate-400">Nenhuma venda registrada neste período.</p>';
+            document.getElementById('sales-list').innerHTML = periodSales.length ? periodSales.map(sale => `<article class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div><p class="text-sm font-bold text-slate-700">${escapeHtml(sale.client || 'Cliente não informado')}</p><p class="mt-1 text-[10px] font-semibold text-slate-400">${new Date(sale.datetime).toLocaleDateString('pt-BR')} às ${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${saleTransactionCount(sale) > 1 ? ` · ${saleTransactionCount(sale)} vendas` : ''}</p></div><div class="flex items-center gap-2"><strong class="text-sm font-black text-emerald-600">${money(sale.value)}</strong><button type="button" data-edit-sale="${sale.id}" aria-label="Editar venda" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-indigo-600"><i data-lucide="pencil" class="h-4 w-4"></i></button><button type="button" data-delete-sale="${sale.id}" aria-label="Excluir venda" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-red-600"><i data-lucide="trash-2" class="h-4 w-4"></i></button></div></div><div class="mt-3 flex flex-wrap gap-1">${(sale.products || []).map(product => `<span class="rounded-full bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-600">${escapeHtml(product.name || product)}${product.gender ? ` · ${escapeHtml(product.gender)}` : ''}</span>`).join('')}</div></article>`).join('') : '<p class="rounded-2xl bg-white p-5 text-xs text-slate-400">Nenhuma venda registrada neste período.</p>';
             renderDashboardSales();
             renderDashboardServices();
             renderDashboardRanking();
@@ -4785,7 +4836,7 @@
         function renderDashboardSales() {
             const todaySales = getSales().filter(sale => sale.date === getLocalDateKey()).sort((first, second) => second.datetime.localeCompare(first.datetime));
             document.getElementById('dashboard-sales-total').textContent = money(todaySales.reduce((sum, sale) => sum + Number(sale.value), 0));
-            document.getElementById('dashboard-sales-list').innerHTML = todaySales.length ? todaySales.slice(0, 3).map(sale => `<div class="flex items-center justify-between py-3"><span class="text-xs font-medium text-slate-500">${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${escapeHtml(sale.client || 'Cliente não informado')}</span><span class="text-sm font-black text-slate-800">${money(sale.value)}</span></div>`).join('') : '<p class="py-3 text-xs text-slate-400">Nenhuma venda registrada hoje.</p>';
+            document.getElementById('dashboard-sales-list').innerHTML = todaySales.length ? todaySales.slice(0, 3).map(sale => `<div class="flex items-center justify-between py-3"><span class="text-xs font-medium text-slate-500">${new Date(sale.datetime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${escapeHtml(sale.client || 'Cliente não informado')}${saleTransactionCount(sale) > 1 ? ` · ${saleTransactionCount(sale)} vendas` : ''}</span><span class="text-sm font-black text-slate-800">${money(sale.value)}</span></div>`).join('') : '<p class="py-3 text-xs text-slate-400">Nenhuma venda registrada hoje.</p>';
             renderDashboardRanking();
         }
 
@@ -4829,7 +4880,7 @@
             const savedServices = getServices();
             const linkedSales = new Set(savedServices.map(item => item.saleId).filter(Boolean));
             const linkedConditionals = new Set(savedServices.map(item => item.conditionalId).filter(Boolean));
-            const standaloneSales = getSales().filter(sale => !linkedSales.has(sale.id)).map(sale => ({ id: `sale-service-${sale.id}`, saleId: sale.id, client: sale.client, outcome: 'converted', outcomeLabel: 'Venda realizada', value: sale.value, products: sale.products || [], notes: 'Venda registrada diretamente na tela de vendas.', datetime: sale.datetime, date: sale.date }));
+            const standaloneSales = getSales().filter(sale => !linkedSales.has(sale.id)).map(sale => ({ id: `sale-service-${sale.id}`, saleId: sale.id, client: sale.client, outcome: 'converted', outcomeLabel: 'Venda realizada', value: sale.value, quantity: saleTransactionCount(sale), products: sale.products || [], notes: 'Venda registrada diretamente na tela de vendas.', datetime: sale.datetime, date: sale.date }));
             const standaloneConditionals = getConditionals().filter(item => !linkedConditionals.has(item.id)).map(item => ({ id: `conditional-service-${item.id}`, conditionalId: item.id, client: item.client, outcome: 'conditional', outcomeLabel: 'Levou condicional', products: item.products || [], notes: item.observation || 'Condicional registrada diretamente na tela de condicionais.', datetime: item.createdAt, date: item.createdAt.slice(0, 10) }));
             return [...savedServices, ...standaloneSales, ...standaloneConditionals];
         }
@@ -4851,16 +4902,17 @@
 
         function renderServices() {
             const services = servicesInPeriod().sort((first, second) => second.datetime.localeCompare(first.datetime));
-            const conversions = services.filter(item => item.outcome === 'converted').length;
-            const conditional = services.filter(item => item.outcome === 'conditional').length;
+            const serviceCount = services.reduce((sum, item) => sum + saleTransactionCount(item), 0);
+            const conversions = services.filter(item => item.outcome === 'converted').reduce((sum, item) => sum + saleTransactionCount(item), 0);
+            const conditional = services.filter(item => item.outcome === 'conditional').reduce((sum, item) => sum + saleTransactionCount(item), 0);
             const collectedNames = services.filter(item => {
                 const clientName = String(item.client || '').trim();
-                return clientName && clientName.toLowerCase() !== 'cliente não informado';
+                return clientName && !['cliente não informado', 'vendas atrasadas'].includes(clientName.toLowerCase());
             }).length;
-            const noSale = services.length - conversions;
-            document.getElementById('service-total').textContent = services.length;
+            const noSale = serviceCount - conversions;
+            document.getElementById('service-total').textContent = serviceCount;
             document.getElementById('service-conversions').textContent = conversions;
-            document.getElementById('service-rate').textContent = services.length ? `${Math.round(conversions / services.length * 100)}%` : '0%';
+            document.getElementById('service-rate').textContent = serviceCount ? `${Math.round(conversions / serviceCount * 100)}%` : '0%';
             document.getElementById('service-conditional').textContent = conditional;
             document.getElementById('service-authorized').textContent = collectedNames;
             document.getElementById('service-no-sale').textContent = noSale;
@@ -5189,6 +5241,44 @@
             renderSaleProductOptions();
         }
 
+        function openSalesLaunchChoice() {
+            const modal = document.getElementById('sales-launch-choice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSalesLaunchChoice() {
+            const modal = document.getElementById('sales-launch-choice-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openLateSalesModal() {
+            const form = document.getElementById('late-sales-form');
+            form.reset();
+            document.getElementById('late-sale-product-feedback').textContent = '';
+            const today = getLocalDateKey();
+            const previousDate = new Date(`${today}T12:00:00`);
+            previousDate.setDate(previousDate.getDate() - 1);
+            const selectedDate = salesSelectedDate === today ? getLocalDateKey(previousDate) : salesSelectedDate;
+            const dateInput = document.getElementById('late-sales-date');
+            dateInput.max = today;
+            dateInput.value = selectedDate > today ? today : selectedDate;
+            const modal = document.getElementById('late-sales-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderProductOptionsInto('late-sale-product-options');
+            document.getElementById('late-sales-value').focus();
+            lucide.createIcons();
+        }
+
+        function closeLateSalesModal() {
+            const modal = document.getElementById('late-sales-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         function openEditSaleModal(sale) {
             editingSaleId = sale.id;
             document.getElementById('sale-client-input').value = sale.client || '';
@@ -5312,6 +5402,14 @@
             saleModal.addEventListener('click', event => {
                 if (event.target === saleModal) closeNewSaleModal();
             });
+            const salesChoiceModal = document.getElementById('sales-launch-choice-modal');
+            salesChoiceModal.addEventListener('click', event => {
+                if (event.target === salesChoiceModal) closeSalesLaunchChoice();
+            });
+            const lateSalesModal = document.getElementById('late-sales-modal');
+            lateSalesModal.addEventListener('click', event => {
+                if (event.target === lateSalesModal) closeLateSalesModal();
+            });
             const serviceModal = document.getElementById('service-modal');
             serviceModal.addEventListener('click', event => { if (event.target === serviceModal) closeServiceModal(); });
             const conditionalModal = document.getElementById('conditional-modal');
@@ -5404,9 +5502,13 @@
                     setSellerGoalFeedback(`Falha ao excluir sua meta: ${error.message || 'erro desconhecido'}`, true);
                 }
             });
-            document.getElementById('prospecting-date').addEventListener('change', event => { prospectingSelectedDate = event.target.value || getLocalDateKey(); renderProspectingPage(); });
-            document.getElementById('prospecting-list-select').addEventListener('change', () => renderProspectingPage({ resetMessages: true }));
+            document.getElementById('prospecting-date').addEventListener('change', event => { prospectingSelectedDate = event.target.value || getLocalDateKey(); renderProspectingPage({ resetContacts: true }); });
+            document.getElementById('prospecting-list-select').addEventListener('change', () => renderProspectingPage({ resetMessages: true, resetContacts: true }));
             document.getElementById('prospecting-message-select').addEventListener('change', renderProspectingPage);
+            document.getElementById('prospecting-contacts-show-more').addEventListener('click', () => {
+                prospectingContactDisplayLimit += prospectingContactsPageSize;
+                renderProspectingPage();
+            });
             document.getElementById('prospecting-contacts').addEventListener('click', event => {
                 const button = event.target.closest('[data-send-prospecting]');
                 if (button) sendProspectingMessage(button.dataset.sendProspecting, button.dataset.sendList);
@@ -5560,7 +5662,7 @@
                     openNewTaskModal(selectedDate);
                 } else if (page === 'sales') {
                     pendingAddDate = null;
-                    openNewSaleModal(selectedDate);
+                    openSalesLaunchChoice();
                 } else if (page === 'conditional') {
                     pendingAddDate = null;
                     openConditionalModal();
@@ -5569,10 +5671,22 @@
                     openServiceModal(null, selectedDate);
                 }
             });
+            document.getElementById('sales-launch-button').addEventListener('click', openSalesLaunchChoice);
+            document.getElementById('close-sales-launch-choice').addEventListener('click', closeSalesLaunchChoice);
+            document.getElementById('launch-single-sale').addEventListener('click', () => {
+                closeSalesLaunchChoice();
+                openNewSaleModal(salesSelectedDate);
+            });
+            document.getElementById('launch-late-sales').addEventListener('click', () => {
+                closeSalesLaunchChoice();
+                openLateSalesModal();
+            });
             document.getElementById('close-new-task').addEventListener('click', closeNewTaskModal);
             document.getElementById('cancel-new-task').addEventListener('click', closeNewTaskModal);
             document.getElementById('close-new-sale').addEventListener('click', closeNewSaleModal);
             document.getElementById('cancel-new-sale').addEventListener('click', closeNewSaleModal);
+            document.getElementById('close-late-sales').addEventListener('click', closeLateSalesModal);
+            document.getElementById('cancel-late-sales').addEventListener('click', closeLateSalesModal);
             document.getElementById('close-service').addEventListener('click', closeServiceModal);
             document.getElementById('cancel-service').addEventListener('click', closeServiceModal);
             document.getElementById('close-conditional').addEventListener('click', closeConditionalModal);
@@ -5666,13 +5780,54 @@
                 const launchDate = editingSaleId ? selectedSaleDate : await confirmNonTodayLaunchDate(selectedSaleDate, 'a venda');
                 if (!launchDate) return;
                 const saleDatetime = editingSaleId ? datetime : `${launchDate}T${datetime.slice(11, 16)}`;
-                const sale = { id: editingSaleId || crypto.randomUUID(), client, value, datetime: saleDatetime, date: saleDatetime.slice(0, 10), products };
+                const sale = { id: editingSaleId || crypto.randomUUID(), client, value, quantity: editingSaleId ? saleTransactionCount(sales.find(item => item.id === editingSaleId)) : 1, datetime: saleDatetime, date: saleDatetime.slice(0, 10), products };
                 const updatedSales = editingSaleId ? sales.map(item => item.id === editingSaleId ? sale : item) : [...sales, sale];
                 saveSales(updatedSales);
                 pendingAddDate = null;
                 event.target.reset();
                 closeNewSaleModal();
                 refreshVisibleDataViews();
+            });
+            document.getElementById('late-sale-product-options').addEventListener('click', event => {
+                const card = event.target.closest('[data-sale-product]');
+                if (!card || event.target.closest('select')) return;
+                const selected = card.classList.toggle('border-indigo-500');
+                card.classList.toggle('bg-indigo-50', selected);
+                card.classList.toggle('border-slate-200', !selected);
+                renderProductOptionsInto('late-sale-product-options', getSelectedSaleProducts('late-sale-product-options'));
+            });
+            document.getElementById('late-sales-form').addEventListener('submit', event => {
+                event.preventDefault();
+                const date = document.getElementById('late-sales-date').value;
+                const value = parseBrazilianNumber(document.getElementById('late-sales-value').value);
+                const quantity = Number(document.getElementById('late-sales-quantity').value);
+                const products = getSelectedSaleProducts('late-sale-product-options');
+                const feedback = document.getElementById('late-sale-product-feedback');
+                if (!date || date > getLocalDateKey()) return showToast('Escolha uma data válida, até hoje.');
+                if (!Number.isInteger(quantity) || quantity <= 0 || quantity > 2147483647) return showToast('Informe uma quantidade de vendas válida.');
+                if (!Number.isFinite(value) || value <= 0) return showToast('Informe o valor total das vendas.');
+                if (!products.length) {
+                    feedback.textContent = 'Escolha pelo menos um produto.';
+                    return;
+                }
+                const datetime = `${date}T12:00`;
+                saveSales([...getSales(), {
+                    id: crypto.randomUUID(),
+                    client: 'Vendas atrasadas',
+                    value,
+                    quantity,
+                    datetime,
+                    date,
+                    products
+                }]);
+                salesSelectedDate = date;
+                salesWeekStart = date;
+                salesWeekEnd = date;
+                salesSelectedMonth = date.slice(0, 7);
+                closeLateSalesModal();
+                showSalesPeriod('day');
+                refreshVisibleDataViews();
+                showToast(`${quantity} vendas atrasadas registradas.`);
             });
             document.getElementById('service-outcome').addEventListener('change', updateServiceFields);
             document.getElementById('service-product-options').addEventListener('click', event => { const card = event.target.closest('[data-sale-product]'); if (!card || event.target.closest('select')) return; const selected = card.classList.toggle('border-indigo-500'); card.classList.toggle('bg-indigo-50', selected); card.classList.toggle('border-slate-200', !selected); renderProductOptionsInto('service-product-options', getSelectedSaleProducts('service-product-options')); });

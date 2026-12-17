@@ -15,6 +15,8 @@ create policy lojas_anon_all
     with check (true);
 
 grant select, insert, update, delete on public.vendas to anon, authenticated;
+alter table public.vendas
+    add column if not exists quantidade_vendas integer not null default 1;
 alter table public.vendas enable row level security;
 drop policy if exists vendas_anon_all on public.vendas;
 create policy vendas_anon_all
